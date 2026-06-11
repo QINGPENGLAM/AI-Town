@@ -1,0 +1,1371 @@
+{
+  "version": 1,
+  "roomId": "room",
+  "roomName": "港口实验房",
+  "createdAt": "2026-06-10T15:17:16.617Z",
+  "updatedAt": "2026-06-11T00:23:40.863Z",
+  "retryBaseState": {
+    "scene": {
+      "id": "firefly-town",
+      "name": "萤火镇",
+      "subtitle": "海风、钟声和小道消息永远比夜色先到。",
+      "overview": "一座只有一个主场景的海边小镇，四个角落挤满了线索、误会和能被说成传奇的小事。",
+      "locations": [
+        {
+          "id": "clock-square",
+          "name": "钟楼广场",
+          "shortName": "广场",
+          "description": "摊贩、长椅和公告牌都在这里，最适合流言发芽。",
+          "tags": [
+            "流言",
+            "聚会",
+            "公告"
+          ],
+          "indoor": false,
+          "x": 22,
+          "y": 24
+        },
+        {
+          "id": "mist-tea-house",
+          "name": "雾灯茶屋",
+          "shortName": "茶屋",
+          "description": "茶香掩不住秘密，谁坐得久，谁就更像线索。",
+          "tags": [
+            "休息",
+            "秘密",
+            "热茶"
+          ],
+          "indoor": true,
+          "x": 74,
+          "y": 26
+        },
+        {
+          "id": "north-dock",
+          "name": "北栈桥",
+          "shortName": "码头",
+          "description": "靠岸的船和没靠岸的消息一样多。",
+          "tags": [
+            "海风",
+            "货船",
+            "奇闻"
+          ],
+          "indoor": false,
+          "x": 58,
+          "y": 76
+        },
+        {
+          "id": "paper-nook",
+          "name": "纸页旧书店",
+          "shortName": "书店",
+          "description": "旧地图和旧故事都在这儿落灰，也都等着被翻出来。",
+          "tags": [
+            "知识",
+            "地图",
+            "手札"
+          ],
+          "indoor": true,
+          "x": 18,
+          "y": 68
+        }
+      ]
+    },
+    "seedMemories": [
+      {
+        "id": "seed-1",
+        "ownerIds": [
+          "momo"
+        ],
+        "title": "发光玻璃瓶",
+        "text": "昨晚涨潮后，墨墨在北栈桥的木箱缝里捡到一个会发微光的玻璃瓶。",
+        "tags": [
+          "奇闻",
+          "北栈桥",
+          "线索"
+        ]
+      },
+      {
+        "id": "seed-2",
+        "ownerIds": [
+          "lan"
+        ],
+        "title": "船长的耳语",
+        "text": "岚听外来船长说，今晚若北风不改，旧地图会随着补给船一起回镇。",
+        "tags": [
+          "货船",
+          "地图",
+          "北风"
+        ]
+      },
+      {
+        "id": "seed-3",
+        "ownerIds": [
+          "shen"
+        ],
+        "title": "后门包裹",
+        "text": "沈叔发现最近总有人把不署名的小包裹暂存在茶屋后门。",
+        "tags": [
+          "秘密",
+          "茶屋",
+          "包裹"
+        ]
+      },
+      {
+        "id": "seed-4",
+        "ownerIds": [
+          "momo",
+          "shen"
+        ],
+        "title": "缺角海图",
+        "text": "墨墨和沈叔都记得，书店里那张旧海图右下角缺了一块，像是被人临时撕走。",
+        "tags": [
+          "地图",
+          "书店",
+          "旧事"
+        ]
+      },
+      {
+        "id": "seed-5",
+        "ownerIds": [
+          "lan",
+          "shen"
+        ],
+        "title": "清晨争执",
+        "text": "岚上周在广场看见两个陌生人争论“不要让钟声先响”。",
+        "tags": [
+          "广场",
+          "流言",
+          "陌生人"
+        ]
+      },
+      {
+        "id": "seed-6",
+        "ownerIds": [
+          "momo",
+          "lan"
+        ],
+        "title": "褪色船票",
+        "text": "墨墨从岚手里借来一张褪色船票，背面写着“灯亮时回头”。",
+        "tags": [
+          "货船",
+          "纸条",
+          "线索"
+        ]
+      },
+      {
+        "id": "seed-7",
+        "ownerIds": [
+          "shen"
+        ],
+        "title": "多出来的一把椅子",
+        "text": "沈叔注意到茶屋最近总有人把最靠窗的第四把椅子挪出来。",
+        "tags": [
+          "茶屋",
+          "秘密",
+          "等待"
+        ]
+      },
+      {
+        "id": "seed-8",
+        "ownerIds": [
+          "lan"
+        ],
+        "title": "海鸟绕圈",
+        "text": "岚发现海鸟这两天总在北栈桥同一根灯杆上盘旋，好像盯着什么。",
+        "tags": [
+          "北栈桥",
+          "海风",
+          "异样"
+        ]
+      },
+      {
+        "id": "seed-9",
+        "ownerIds": [
+          "momo"
+        ],
+        "title": "钟楼告示",
+        "text": "墨墨抄下了公告牌上一张很快被撕走的纸条，只剩“今夜”“别迟到”几个字。",
+        "tags": [
+          "广场",
+          "公告",
+          "夜晚"
+        ]
+      },
+      {
+        "id": "seed-10",
+        "ownerIds": [
+          "momo",
+          "lan",
+          "shen"
+        ],
+        "title": "旧传说",
+        "text": "三个人都听过同一个说法：萤火镇真正热闹的那晚，故事会自己找上门。",
+        "tags": [
+          "流言",
+          "全镇",
+          "预兆"
+        ]
+      }
+    ],
+    "generatedMemories": [],
+    "storyArchive": [],
+    "dayNumber": 1,
+    "lastDay": null,
+    "characters": [
+      {
+        "id": "momo",
+        "name": "墨墨",
+        "role": "旧书店学徒",
+        "archetype": "seeker",
+        "color": "#e98b4a",
+        "accent": "#fff0d9",
+        "summary": "喜欢把零散传闻记成卡片，总觉得镇上最近的异样能拼成一张完整地图。",
+        "goal": "找出发光玻璃瓶和旧地图残页之间的关联。",
+        "traits": [
+          "好奇",
+          "记性好",
+          "有点嘴快"
+        ],
+        "home": "paper-nook",
+        "favoriteLocations": [
+          "paper-nook",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "知识",
+          "地图",
+          "流言"
+        ],
+        "baseMood": "兴奋",
+        "relationships": {
+          "lan": 2,
+          "shen": 1
+        },
+        "locationId": "paper-nook",
+        "mood": "兴奋",
+        "energy": 72,
+        "todayIntent": "等待新的一天",
+        "lastSeen": "纸页旧书店里还算平静。"
+      },
+      {
+        "id": "lan",
+        "name": "岚",
+        "role": "码头跑腿",
+        "archetype": "spark",
+        "color": "#2f9e8f",
+        "accent": "#dcfbf3",
+        "summary": "跑得比风快，最爱把新鲜见闻换成一顿茶点或一场冒险。",
+        "goal": "抢先拿到下一条能改变全镇气氛的消息。",
+        "traits": [
+          "胆大",
+          "爱热闹",
+          "反应快"
+        ],
+        "home": "north-dock",
+        "favoriteLocations": [
+          "north-dock",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "奇闻",
+          "货船",
+          "聚会"
+        ],
+        "baseMood": "雀跃",
+        "relationships": {
+          "momo": 2,
+          "shen": 0
+        },
+        "locationId": "north-dock",
+        "mood": "雀跃",
+        "energy": 72,
+        "todayIntent": "等待新的一天",
+        "lastSeen": "北栈桥里还算平静。"
+      },
+      {
+        "id": "shen",
+        "name": "沈叔",
+        "role": "茶屋老板",
+        "archetype": "anchor",
+        "color": "#5d6b3f",
+        "accent": "#edf5da",
+        "summary": "看起来只在意火候，其实一直悄悄帮镇上每个人兜住失控的局面。",
+        "goal": "别让一条未经证实的传闻把整座镇子搅翻。",
+        "traits": [
+          "稳重",
+          "会倾听",
+          "嘴硬心软"
+        ],
+        "home": "mist-tea-house",
+        "favoriteLocations": [
+          "mist-tea-house",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "秘密",
+          "热茶",
+          "公告"
+        ],
+        "baseMood": "平静",
+        "relationships": {
+          "momo": 1,
+          "lan": 0
+        },
+        "locationId": "mist-tea-house",
+        "mood": "平静",
+        "energy": 72,
+        "todayIntent": "等待新的一天",
+        "lastSeen": "雾灯茶屋里还算平静。"
+      }
+    ]
+  },
+  "retryCount": 0,
+  "players": [],
+  "messages": [],
+  "worldState": {
+    "scene": {
+      "id": "firefly-town",
+      "name": "萤火镇",
+      "subtitle": "海风、钟声和小道消息永远比夜色先到。",
+      "overview": "一座只有一个主场景的海边小镇，四个角落挤满了线索、误会和能被说成传奇的小事。",
+      "locations": [
+        {
+          "id": "clock-square",
+          "name": "钟楼广场",
+          "shortName": "广场",
+          "description": "摊贩、长椅和公告牌都在这里，最适合流言发芽。",
+          "tags": [
+            "流言",
+            "聚会",
+            "公告"
+          ],
+          "indoor": false,
+          "x": 22,
+          "y": 24
+        },
+        {
+          "id": "mist-tea-house",
+          "name": "雾灯茶屋",
+          "shortName": "茶屋",
+          "description": "茶香掩不住秘密，谁坐得久，谁就更像线索。",
+          "tags": [
+            "休息",
+            "秘密",
+            "热茶"
+          ],
+          "indoor": true,
+          "x": 74,
+          "y": 26
+        },
+        {
+          "id": "north-dock",
+          "name": "北栈桥",
+          "shortName": "码头",
+          "description": "靠岸的船和没靠岸的消息一样多。",
+          "tags": [
+            "海风",
+            "货船",
+            "奇闻"
+          ],
+          "indoor": false,
+          "x": 58,
+          "y": 76
+        },
+        {
+          "id": "paper-nook",
+          "name": "纸页旧书店",
+          "shortName": "书店",
+          "description": "旧地图和旧故事都在这儿落灰，也都等着被翻出来。",
+          "tags": [
+            "知识",
+            "地图",
+            "手札"
+          ],
+          "indoor": true,
+          "x": 18,
+          "y": 68
+        }
+      ]
+    },
+    "seedMemories": [
+      {
+        "id": "seed-1",
+        "ownerIds": [
+          "momo"
+        ],
+        "title": "发光玻璃瓶",
+        "text": "昨晚涨潮后，墨墨在北栈桥的木箱缝里捡到一个会发微光的玻璃瓶。",
+        "tags": [
+          "奇闻",
+          "北栈桥",
+          "线索"
+        ]
+      },
+      {
+        "id": "seed-2",
+        "ownerIds": [
+          "lan"
+        ],
+        "title": "船长的耳语",
+        "text": "岚听外来船长说，今晚若北风不改，旧地图会随着补给船一起回镇。",
+        "tags": [
+          "货船",
+          "地图",
+          "北风"
+        ]
+      },
+      {
+        "id": "seed-3",
+        "ownerIds": [
+          "shen"
+        ],
+        "title": "后门包裹",
+        "text": "沈叔发现最近总有人把不署名的小包裹暂存在茶屋后门。",
+        "tags": [
+          "秘密",
+          "茶屋",
+          "包裹"
+        ]
+      },
+      {
+        "id": "seed-4",
+        "ownerIds": [
+          "momo",
+          "shen"
+        ],
+        "title": "缺角海图",
+        "text": "墨墨和沈叔都记得，书店里那张旧海图右下角缺了一块，像是被人临时撕走。",
+        "tags": [
+          "地图",
+          "书店",
+          "旧事"
+        ]
+      },
+      {
+        "id": "seed-5",
+        "ownerIds": [
+          "lan",
+          "shen"
+        ],
+        "title": "清晨争执",
+        "text": "岚上周在广场看见两个陌生人争论“不要让钟声先响”。",
+        "tags": [
+          "广场",
+          "流言",
+          "陌生人"
+        ]
+      },
+      {
+        "id": "seed-6",
+        "ownerIds": [
+          "momo",
+          "lan"
+        ],
+        "title": "褪色船票",
+        "text": "墨墨从岚手里借来一张褪色船票，背面写着“灯亮时回头”。",
+        "tags": [
+          "货船",
+          "纸条",
+          "线索"
+        ]
+      },
+      {
+        "id": "seed-7",
+        "ownerIds": [
+          "shen"
+        ],
+        "title": "多出来的一把椅子",
+        "text": "沈叔注意到茶屋最近总有人把最靠窗的第四把椅子挪出来。",
+        "tags": [
+          "茶屋",
+          "秘密",
+          "等待"
+        ]
+      },
+      {
+        "id": "seed-8",
+        "ownerIds": [
+          "lan"
+        ],
+        "title": "海鸟绕圈",
+        "text": "岚发现海鸟这两天总在北栈桥同一根灯杆上盘旋，好像盯着什么。",
+        "tags": [
+          "北栈桥",
+          "海风",
+          "异样"
+        ]
+      },
+      {
+        "id": "seed-9",
+        "ownerIds": [
+          "momo"
+        ],
+        "title": "钟楼告示",
+        "text": "墨墨抄下了公告牌上一张很快被撕走的纸条，只剩“今夜”“别迟到”几个字。",
+        "tags": [
+          "广场",
+          "公告",
+          "夜晚"
+        ]
+      },
+      {
+        "id": "seed-10",
+        "ownerIds": [
+          "momo",
+          "lan",
+          "shen"
+        ],
+        "title": "旧传说",
+        "text": "三个人都听过同一个说法：萤火镇真正热闹的那晚，故事会自己找上门。",
+        "tags": [
+          "流言",
+          "全镇",
+          "预兆"
+        ]
+      }
+    ],
+    "generatedMemories": [
+      {
+        "id": "day-1-memory-1-0",
+        "ownerIds": [
+          "momo",
+          "shen"
+        ],
+        "focusLabel": "发光玻璃瓶 / 多出来的一把椅子",
+        "title": "书店的碰头串起了发光玻璃瓶 / 多出来的一把椅子",
+        "text": "清晨，墨墨和沈叔在纸页旧书店相遇，围绕发光玻璃瓶 / 多出来的一把椅子交换情报。他们之间的默契明显上升。",
+        "tags": [
+          "发光玻璃瓶 / 多出来的一把椅子",
+          "书店"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-2-0",
+        "ownerIds": [
+          "lan"
+        ],
+        "focusLabel": "褪色船票",
+        "title": "岚在码头重新咀嚼褪色船票",
+        "text": "清晨，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+        "tags": [
+          "褪色船票",
+          "货船",
+          "纸条",
+          "线索"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-3-0",
+        "ownerIds": [
+          "momo",
+          "lan"
+        ],
+        "focusLabel": "线索",
+        "title": "广场的碰头串起了发光玻璃瓶 / 褪色船票",
+        "text": "午后，墨墨和岚在钟楼广场相遇，围绕发光玻璃瓶 / 褪色船票交换情报。他们之间的默契明显上升。",
+        "tags": [
+          "线索",
+          "广场"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-4-0",
+        "ownerIds": [
+          "shen"
+        ],
+        "focusLabel": "多出来的一把椅子",
+        "title": "沈叔在茶屋重新咀嚼多出来的一把椅子",
+        "text": "午后，沈叔在雾灯茶屋借着微凉的晨风整理思路，并把注意力继续锁定在“多出来的一把椅子”。",
+        "tags": [
+          "多出来的一把椅子",
+          "茶屋",
+          "秘密",
+          "等待"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-5-0",
+        "ownerIds": [
+          "momo"
+        ],
+        "focusLabel": "发光玻璃瓶",
+        "title": "墨墨在书店重新咀嚼发光玻璃瓶",
+        "text": "夜晚，墨墨在纸页旧书店反复琢磨“发光玻璃瓶”，并把注意力继续锁定在“发光玻璃瓶”。",
+        "tags": [
+          "发光玻璃瓶",
+          "奇闻",
+          "北栈桥",
+          "线索"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-6-0",
+        "ownerIds": [
+          "lan"
+        ],
+        "focusLabel": "褪色船票",
+        "title": "岚在码头重新咀嚼褪色船票",
+        "text": "夜晚，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+        "tags": [
+          "褪色船票",
+          "货船",
+          "纸条",
+          "线索"
+        ],
+        "dayNumber": 1
+      },
+      {
+        "id": "day-1-memory-7-0",
+        "ownerIds": [
+          "shen"
+        ],
+        "focusLabel": "多出来的一把椅子",
+        "title": "沈叔在广场重新咀嚼多出来的一把椅子",
+        "text": "夜晚，沈叔在钟楼广场反复琢磨“多出来的一把椅子”，并把注意力继续锁定在“多出来的一把椅子”。",
+        "tags": [
+          "多出来的一把椅子",
+          "茶屋",
+          "秘密",
+          "等待"
+        ],
+        "dayNumber": 1
+      }
+    ],
+    "storyArchive": [
+      {
+        "dayNumber": 1,
+        "weather": {
+          "label": "薄雾晴天",
+          "feel": "微凉的晨风"
+        },
+        "beats": [
+          {
+            "kind": "encounter",
+            "slot": "清晨",
+            "locationId": "paper-nook",
+            "locationName": "纸页旧书店",
+            "participants": [
+              "momo",
+              "shen"
+            ],
+            "participantNames": [
+              "墨墨",
+              "沈叔"
+            ],
+            "summary": "清晨时，墨墨和沈叔在书店碰头，把零散的消息拼成了一条新传闻，气氛比预想中更顺。",
+            "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+            "topicLabel": "发光玻璃瓶 / 多出来的一把椅子",
+            "memoryTags": [
+              "发光玻璃瓶 / 多出来的一把椅子",
+              "书店"
+            ],
+            "memoryTitle": "书店的碰头串起了发光玻璃瓶 / 多出来的一把椅子",
+            "memoryText": "清晨，墨墨和沈叔在纸页旧书店相遇，围绕发光玻璃瓶 / 多出来的一把椅子交换情报。他们之间的默契明显上升。"
+          },
+          {
+            "kind": "solo",
+            "slot": "清晨",
+            "locationId": "north-dock",
+            "locationName": "北栈桥",
+            "participants": [
+              "lan"
+            ],
+            "participantNames": [
+              "岚"
+            ],
+            "summary": "清晨时分，岚在码头独自停留，借着微凉的晨风整理思路。",
+            "quote": "“故事不会平白无故冒出来，它总得有个入口。”",
+            "topicLabel": "褪色船票",
+            "memoryTags": [
+              "褪色船票",
+              "货船",
+              "纸条",
+              "线索"
+            ],
+            "memoryTitle": "岚在码头重新咀嚼褪色船票",
+            "memoryText": "清晨，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。"
+          },
+          {
+            "kind": "encounter",
+            "slot": "午后",
+            "locationId": "clock-square",
+            "locationName": "钟楼广场",
+            "participants": [
+              "momo",
+              "lan"
+            ],
+            "participantNames": [
+              "墨墨",
+              "岚"
+            ],
+            "summary": "墨墨和岚在广场刚一见面就接上话头，像早就约好了同一件事。",
+            "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+            "topicLabel": "线索",
+            "memoryTags": [
+              "线索",
+              "广场"
+            ],
+            "memoryTitle": "广场的碰头串起了发光玻璃瓶 / 褪色船票",
+            "memoryText": "午后，墨墨和岚在钟楼广场相遇，围绕发光玻璃瓶 / 褪色船票交换情报。他们之间的默契明显上升。"
+          },
+          {
+            "kind": "solo",
+            "slot": "午后",
+            "locationId": "mist-tea-house",
+            "locationName": "雾灯茶屋",
+            "participants": [
+              "shen"
+            ],
+            "participantNames": [
+              "沈叔"
+            ],
+            "summary": "午后的茶屋相对安静，沈叔趁机把零散线索重新排了一遍。",
+            "quote": "“如果这条线索是真的，今晚一定还会有人出现。”",
+            "topicLabel": "多出来的一把椅子",
+            "memoryTags": [
+              "多出来的一把椅子",
+              "茶屋",
+              "秘密",
+              "等待"
+            ],
+            "memoryTitle": "沈叔在茶屋重新咀嚼多出来的一把椅子",
+            "memoryText": "午后，沈叔在雾灯茶屋借着微凉的晨风整理思路，并把注意力继续锁定在“多出来的一把椅子”。"
+          },
+          {
+            "kind": "solo",
+            "slot": "夜晚",
+            "locationId": "paper-nook",
+            "locationName": "纸页旧书店",
+            "participants": [
+              "momo"
+            ],
+            "participantNames": [
+              "墨墨"
+            ],
+            "summary": "墨墨在书店没有等人，只把注意力全压在“发光玻璃瓶”上。",
+            "quote": "“如果这条线索是真的，今晚一定还会有人出现。”",
+            "topicLabel": "发光玻璃瓶",
+            "memoryTags": [
+              "发光玻璃瓶",
+              "奇闻",
+              "北栈桥",
+              "线索"
+            ],
+            "memoryTitle": "墨墨在书店重新咀嚼发光玻璃瓶",
+            "memoryText": "夜晚，墨墨在纸页旧书店反复琢磨“发光玻璃瓶”，并把注意力继续锁定在“发光玻璃瓶”。"
+          },
+          {
+            "kind": "solo",
+            "slot": "夜晚",
+            "locationId": "north-dock",
+            "locationName": "北栈桥",
+            "participants": [
+              "lan"
+            ],
+            "participantNames": [
+              "岚"
+            ],
+            "summary": "夜晚时分，岚在码头独自停留，盯着周围细节，想找出下一步。",
+            "quote": "“先别急着下结论，再看一个地方就知道了。”",
+            "topicLabel": "褪色船票",
+            "memoryTags": [
+              "褪色船票",
+              "货船",
+              "纸条",
+              "线索"
+            ],
+            "memoryTitle": "岚在码头重新咀嚼褪色船票",
+            "memoryText": "夜晚，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。"
+          },
+          {
+            "kind": "solo",
+            "slot": "夜晚",
+            "locationId": "clock-square",
+            "locationName": "钟楼广场",
+            "participants": [
+              "shen"
+            ],
+            "participantNames": [
+              "沈叔"
+            ],
+            "summary": "沈叔在广场没有等人，只把注意力全压在“多出来的一把椅子”上。",
+            "quote": "“先别急着下结论，再看一个地方就知道了。”",
+            "topicLabel": "多出来的一把椅子",
+            "memoryTags": [
+              "多出来的一把椅子",
+              "茶屋",
+              "秘密",
+              "等待"
+            ],
+            "memoryTitle": "沈叔在广场重新咀嚼多出来的一把椅子",
+            "memoryText": "夜晚，沈叔在钟楼广场反复琢磨“多出来的一把椅子”，并把注意力继续锁定在“多出来的一把椅子”。"
+          }
+        ],
+        "relationChanges": [
+          {
+            "key": "lan-momo",
+            "names": [
+              "墨墨",
+              "岚"
+            ],
+            "delta": 2
+          },
+          {
+            "key": "momo-shen",
+            "names": [
+              "墨墨",
+              "沈叔"
+            ],
+            "delta": 1
+          }
+        ],
+        "generatedMemories": [
+          {
+            "id": "day-1-memory-1-0",
+            "ownerIds": [
+              "momo",
+              "shen"
+            ],
+            "focusLabel": "发光玻璃瓶 / 多出来的一把椅子",
+            "title": "书店的碰头串起了发光玻璃瓶 / 多出来的一把椅子",
+            "text": "清晨，墨墨和沈叔在纸页旧书店相遇，围绕发光玻璃瓶 / 多出来的一把椅子交换情报。他们之间的默契明显上升。",
+            "tags": [
+              "发光玻璃瓶 / 多出来的一把椅子",
+              "书店"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-2-0",
+            "ownerIds": [
+              "lan"
+            ],
+            "focusLabel": "褪色船票",
+            "title": "岚在码头重新咀嚼褪色船票",
+            "text": "清晨，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+            "tags": [
+              "褪色船票",
+              "货船",
+              "纸条",
+              "线索"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-3-0",
+            "ownerIds": [
+              "momo",
+              "lan"
+            ],
+            "focusLabel": "线索",
+            "title": "广场的碰头串起了发光玻璃瓶 / 褪色船票",
+            "text": "午后，墨墨和岚在钟楼广场相遇，围绕发光玻璃瓶 / 褪色船票交换情报。他们之间的默契明显上升。",
+            "tags": [
+              "线索",
+              "广场"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-4-0",
+            "ownerIds": [
+              "shen"
+            ],
+            "focusLabel": "多出来的一把椅子",
+            "title": "沈叔在茶屋重新咀嚼多出来的一把椅子",
+            "text": "午后，沈叔在雾灯茶屋借着微凉的晨风整理思路，并把注意力继续锁定在“多出来的一把椅子”。",
+            "tags": [
+              "多出来的一把椅子",
+              "茶屋",
+              "秘密",
+              "等待"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-5-0",
+            "ownerIds": [
+              "momo"
+            ],
+            "focusLabel": "发光玻璃瓶",
+            "title": "墨墨在书店重新咀嚼发光玻璃瓶",
+            "text": "夜晚，墨墨在纸页旧书店反复琢磨“发光玻璃瓶”，并把注意力继续锁定在“发光玻璃瓶”。",
+            "tags": [
+              "发光玻璃瓶",
+              "奇闻",
+              "北栈桥",
+              "线索"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-6-0",
+            "ownerIds": [
+              "lan"
+            ],
+            "focusLabel": "褪色船票",
+            "title": "岚在码头重新咀嚼褪色船票",
+            "text": "夜晚，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+            "tags": [
+              "褪色船票",
+              "货船",
+              "纸条",
+              "线索"
+            ],
+            "dayNumber": 1
+          },
+          {
+            "id": "day-1-memory-7-0",
+            "ownerIds": [
+              "shen"
+            ],
+            "focusLabel": "多出来的一把椅子",
+            "title": "沈叔在广场重新咀嚼多出来的一把椅子",
+            "text": "夜晚，沈叔在钟楼广场反复琢磨“多出来的一把椅子”，并把注意力继续锁定在“多出来的一把椅子”。",
+            "tags": [
+              "多出来的一把椅子",
+              "茶屋",
+              "秘密",
+              "等待"
+            ],
+            "dayNumber": 1
+          }
+        ],
+        "title": "纸页旧书店把线索推到了台前",
+        "summary": "第1天的萤火镇是薄雾晴天。墨墨、沈叔在纸页旧书店把一天的碎片扣到了一起。沈叔在广场没有等人，只把注意力全压在“多出来的一把椅子”上。 墨墨和岚明显更站在同一边了。",
+        "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+        "storyProvider": {
+          "id": "local-template",
+          "label": "本地免费剧情引擎",
+          "description": "零额外成本，使用规则和模板生成每日剧情。"
+        }
+      }
+    ],
+    "dayNumber": 2,
+    "lastDay": {
+      "dayNumber": 1,
+      "weather": {
+        "label": "薄雾晴天",
+        "feel": "微凉的晨风"
+      },
+      "beats": [
+        {
+          "kind": "encounter",
+          "slot": "清晨",
+          "locationId": "paper-nook",
+          "locationName": "纸页旧书店",
+          "participants": [
+            "momo",
+            "shen"
+          ],
+          "participantNames": [
+            "墨墨",
+            "沈叔"
+          ],
+          "summary": "清晨时，墨墨和沈叔在书店碰头，把零散的消息拼成了一条新传闻，气氛比预想中更顺。",
+          "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+          "topicLabel": "发光玻璃瓶 / 多出来的一把椅子",
+          "memoryTags": [
+            "发光玻璃瓶 / 多出来的一把椅子",
+            "书店"
+          ],
+          "memoryTitle": "书店的碰头串起了发光玻璃瓶 / 多出来的一把椅子",
+          "memoryText": "清晨，墨墨和沈叔在纸页旧书店相遇，围绕发光玻璃瓶 / 多出来的一把椅子交换情报。他们之间的默契明显上升。"
+        },
+        {
+          "kind": "solo",
+          "slot": "清晨",
+          "locationId": "north-dock",
+          "locationName": "北栈桥",
+          "participants": [
+            "lan"
+          ],
+          "participantNames": [
+            "岚"
+          ],
+          "summary": "清晨时分，岚在码头独自停留，借着微凉的晨风整理思路。",
+          "quote": "“故事不会平白无故冒出来，它总得有个入口。”",
+          "topicLabel": "褪色船票",
+          "memoryTags": [
+            "褪色船票",
+            "货船",
+            "纸条",
+            "线索"
+          ],
+          "memoryTitle": "岚在码头重新咀嚼褪色船票",
+          "memoryText": "清晨，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。"
+        },
+        {
+          "kind": "encounter",
+          "slot": "午后",
+          "locationId": "clock-square",
+          "locationName": "钟楼广场",
+          "participants": [
+            "momo",
+            "lan"
+          ],
+          "participantNames": [
+            "墨墨",
+            "岚"
+          ],
+          "summary": "墨墨和岚在广场刚一见面就接上话头，像早就约好了同一件事。",
+          "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+          "topicLabel": "线索",
+          "memoryTags": [
+            "线索",
+            "广场"
+          ],
+          "memoryTitle": "广场的碰头串起了发光玻璃瓶 / 褪色船票",
+          "memoryText": "午后，墨墨和岚在钟楼广场相遇，围绕发光玻璃瓶 / 褪色船票交换情报。他们之间的默契明显上升。"
+        },
+        {
+          "kind": "solo",
+          "slot": "午后",
+          "locationId": "mist-tea-house",
+          "locationName": "雾灯茶屋",
+          "participants": [
+            "shen"
+          ],
+          "participantNames": [
+            "沈叔"
+          ],
+          "summary": "午后的茶屋相对安静，沈叔趁机把零散线索重新排了一遍。",
+          "quote": "“如果这条线索是真的，今晚一定还会有人出现。”",
+          "topicLabel": "多出来的一把椅子",
+          "memoryTags": [
+            "多出来的一把椅子",
+            "茶屋",
+            "秘密",
+            "等待"
+          ],
+          "memoryTitle": "沈叔在茶屋重新咀嚼多出来的一把椅子",
+          "memoryText": "午后，沈叔在雾灯茶屋借着微凉的晨风整理思路，并把注意力继续锁定在“多出来的一把椅子”。"
+        },
+        {
+          "kind": "solo",
+          "slot": "夜晚",
+          "locationId": "paper-nook",
+          "locationName": "纸页旧书店",
+          "participants": [
+            "momo"
+          ],
+          "participantNames": [
+            "墨墨"
+          ],
+          "summary": "墨墨在书店没有等人，只把注意力全压在“发光玻璃瓶”上。",
+          "quote": "“如果这条线索是真的，今晚一定还会有人出现。”",
+          "topicLabel": "发光玻璃瓶",
+          "memoryTags": [
+            "发光玻璃瓶",
+            "奇闻",
+            "北栈桥",
+            "线索"
+          ],
+          "memoryTitle": "墨墨在书店重新咀嚼发光玻璃瓶",
+          "memoryText": "夜晚，墨墨在纸页旧书店反复琢磨“发光玻璃瓶”，并把注意力继续锁定在“发光玻璃瓶”。"
+        },
+        {
+          "kind": "solo",
+          "slot": "夜晚",
+          "locationId": "north-dock",
+          "locationName": "北栈桥",
+          "participants": [
+            "lan"
+          ],
+          "participantNames": [
+            "岚"
+          ],
+          "summary": "夜晚时分，岚在码头独自停留，盯着周围细节，想找出下一步。",
+          "quote": "“先别急着下结论，再看一个地方就知道了。”",
+          "topicLabel": "褪色船票",
+          "memoryTags": [
+            "褪色船票",
+            "货船",
+            "纸条",
+            "线索"
+          ],
+          "memoryTitle": "岚在码头重新咀嚼褪色船票",
+          "memoryText": "夜晚，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。"
+        },
+        {
+          "kind": "solo",
+          "slot": "夜晚",
+          "locationId": "clock-square",
+          "locationName": "钟楼广场",
+          "participants": [
+            "shen"
+          ],
+          "participantNames": [
+            "沈叔"
+          ],
+          "summary": "沈叔在广场没有等人，只把注意力全压在“多出来的一把椅子”上。",
+          "quote": "“先别急着下结论，再看一个地方就知道了。”",
+          "topicLabel": "多出来的一把椅子",
+          "memoryTags": [
+            "多出来的一把椅子",
+            "茶屋",
+            "秘密",
+            "等待"
+          ],
+          "memoryTitle": "沈叔在广场重新咀嚼多出来的一把椅子",
+          "memoryText": "夜晚，沈叔在钟楼广场反复琢磨“多出来的一把椅子”，并把注意力继续锁定在“多出来的一把椅子”。"
+        }
+      ],
+      "relationChanges": [
+        {
+          "key": "lan-momo",
+          "names": [
+            "墨墨",
+            "岚"
+          ],
+          "delta": 2
+        },
+        {
+          "key": "momo-shen",
+          "names": [
+            "墨墨",
+            "沈叔"
+          ],
+          "delta": 1
+        }
+      ],
+      "generatedMemories": [
+        {
+          "id": "day-1-memory-1-0",
+          "ownerIds": [
+            "momo",
+            "shen"
+          ],
+          "focusLabel": "发光玻璃瓶 / 多出来的一把椅子",
+          "title": "书店的碰头串起了发光玻璃瓶 / 多出来的一把椅子",
+          "text": "清晨，墨墨和沈叔在纸页旧书店相遇，围绕发光玻璃瓶 / 多出来的一把椅子交换情报。他们之间的默契明显上升。",
+          "tags": [
+            "发光玻璃瓶 / 多出来的一把椅子",
+            "书店"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-2-0",
+          "ownerIds": [
+            "lan"
+          ],
+          "focusLabel": "褪色船票",
+          "title": "岚在码头重新咀嚼褪色船票",
+          "text": "清晨，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+          "tags": [
+            "褪色船票",
+            "货船",
+            "纸条",
+            "线索"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-3-0",
+          "ownerIds": [
+            "momo",
+            "lan"
+          ],
+          "focusLabel": "线索",
+          "title": "广场的碰头串起了发光玻璃瓶 / 褪色船票",
+          "text": "午后，墨墨和岚在钟楼广场相遇，围绕发光玻璃瓶 / 褪色船票交换情报。他们之间的默契明显上升。",
+          "tags": [
+            "线索",
+            "广场"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-4-0",
+          "ownerIds": [
+            "shen"
+          ],
+          "focusLabel": "多出来的一把椅子",
+          "title": "沈叔在茶屋重新咀嚼多出来的一把椅子",
+          "text": "午后，沈叔在雾灯茶屋借着微凉的晨风整理思路，并把注意力继续锁定在“多出来的一把椅子”。",
+          "tags": [
+            "多出来的一把椅子",
+            "茶屋",
+            "秘密",
+            "等待"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-5-0",
+          "ownerIds": [
+            "momo"
+          ],
+          "focusLabel": "发光玻璃瓶",
+          "title": "墨墨在书店重新咀嚼发光玻璃瓶",
+          "text": "夜晚，墨墨在纸页旧书店反复琢磨“发光玻璃瓶”，并把注意力继续锁定在“发光玻璃瓶”。",
+          "tags": [
+            "发光玻璃瓶",
+            "奇闻",
+            "北栈桥",
+            "线索"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-6-0",
+          "ownerIds": [
+            "lan"
+          ],
+          "focusLabel": "褪色船票",
+          "title": "岚在码头重新咀嚼褪色船票",
+          "text": "夜晚，岚在北栈桥把新的猜想写进手账，并把注意力继续锁定在“褪色船票”。",
+          "tags": [
+            "褪色船票",
+            "货船",
+            "纸条",
+            "线索"
+          ],
+          "dayNumber": 1
+        },
+        {
+          "id": "day-1-memory-7-0",
+          "ownerIds": [
+            "shen"
+          ],
+          "focusLabel": "多出来的一把椅子",
+          "title": "沈叔在广场重新咀嚼多出来的一把椅子",
+          "text": "夜晚，沈叔在钟楼广场反复琢磨“多出来的一把椅子”，并把注意力继续锁定在“多出来的一把椅子”。",
+          "tags": [
+            "多出来的一把椅子",
+            "茶屋",
+            "秘密",
+            "等待"
+          ],
+          "dayNumber": 1
+        }
+      ],
+      "title": "纸页旧书店把线索推到了台前",
+      "summary": "第1天的萤火镇是薄雾晴天。墨墨、沈叔在纸页旧书店把一天的碎片扣到了一起。沈叔在广场没有等人，只把注意力全压在“多出来的一把椅子”上。 墨墨和岚明显更站在同一边了。",
+      "quote": "“你那边的碎片，刚好能接上我这里缺的一角。”",
+      "storyProvider": {
+        "id": "local-template",
+        "label": "本地免费剧情引擎",
+        "description": "零额外成本，使用规则和模板生成每日剧情。"
+      }
+    },
+    "characters": [
+      {
+        "id": "momo",
+        "name": "墨墨",
+        "role": "旧书店学徒",
+        "archetype": "seeker",
+        "color": "#e98b4a",
+        "accent": "#fff0d9",
+        "summary": "喜欢把零散传闻记成卡片，总觉得镇上最近的异样能拼成一张完整地图。",
+        "goal": "找出发光玻璃瓶和旧地图残页之间的关联。",
+        "traits": [
+          "好奇",
+          "记性好",
+          "有点嘴快"
+        ],
+        "home": "paper-nook",
+        "favoriteLocations": [
+          "paper-nook",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "知识",
+          "地图",
+          "流言"
+        ],
+        "baseMood": "兴奋",
+        "relationships": {
+          "lan": 4,
+          "shen": 2
+        },
+        "locationId": "paper-nook",
+        "mood": "安静盘算",
+        "energy": 57,
+        "todayIntent": "想在书店推进“发光玻璃瓶”",
+        "lastSeen": "墨墨在书店没有等人，只把注意力全压在“发光玻璃瓶”上。",
+        "focusMemoryTitle": "发光玻璃瓶",
+        "relationshipSummary": "岚：默契爆表 / 沈叔：越来越合拍"
+      },
+      {
+        "id": "lan",
+        "name": "岚",
+        "role": "码头跑腿",
+        "archetype": "spark",
+        "color": "#2f9e8f",
+        "accent": "#dcfbf3",
+        "summary": "跑得比风快，最爱把新鲜见闻换成一顿茶点或一场冒险。",
+        "goal": "抢先拿到下一条能改变全镇气氛的消息。",
+        "traits": [
+          "胆大",
+          "爱热闹",
+          "反应快"
+        ],
+        "home": "north-dock",
+        "favoriteLocations": [
+          "north-dock",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "奇闻",
+          "货船",
+          "聚会"
+        ],
+        "baseMood": "雀跃",
+        "relationships": {
+          "momo": 4,
+          "shen": 0
+        },
+        "locationId": "north-dock",
+        "mood": "安静盘算",
+        "energy": 63,
+        "todayIntent": "想在码头推进“褪色船票”",
+        "lastSeen": "夜晚时分，岚在码头独自停留，盯着周围细节，想找出下一步。",
+        "focusMemoryTitle": "褪色船票",
+        "relationshipSummary": "墨墨：默契爆表 / 沈叔：还能聊下去"
+      },
+      {
+        "id": "shen",
+        "name": "沈叔",
+        "role": "茶屋老板",
+        "archetype": "anchor",
+        "color": "#5d6b3f",
+        "accent": "#edf5da",
+        "summary": "看起来只在意火候，其实一直悄悄帮镇上每个人兜住失控的局面。",
+        "goal": "别让一条未经证实的传闻把整座镇子搅翻。",
+        "traits": [
+          "稳重",
+          "会倾听",
+          "嘴硬心软"
+        ],
+        "home": "mist-tea-house",
+        "favoriteLocations": [
+          "mist-tea-house",
+          "clock-square"
+        ],
+        "preferredTags": [
+          "秘密",
+          "热茶",
+          "公告"
+        ],
+        "baseMood": "平静",
+        "relationships": {
+          "momo": 2,
+          "lan": 0
+        },
+        "locationId": "clock-square",
+        "mood": "敏锐",
+        "energy": 60,
+        "todayIntent": "想在广场推进“多出来的一把椅子”",
+        "lastSeen": "沈叔在广场没有等人，只把注意力全压在“多出来的一把椅子”上。",
+        "focusMemoryTitle": "多出来的一把椅子",
+        "relationshipSummary": "墨墨：越来越合拍 / 岚：还能聊下去"
+      }
+    ]
+  }
+}

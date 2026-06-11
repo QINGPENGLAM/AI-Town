@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "rooms": [
+    {
+      "id": "default-town",
+      "name": "默认房间",
+      "createdAt": "2026-06-10T15:08:59.175Z",
+      "updatedAt": "2026-06-10T15:17:39.770Z",
+      "dayNumber": 3,
+      "lastTitle": "北栈桥的今天，故事先开口了",
+      "playerCount": 0
+    },
+    {
+      "id": "room",
+      "name": "港口实验房",
+      "createdAt": "2026-06-10T15:17:16.617Z",
+      "updatedAt": "2026-06-11T00:23:40.863Z",
+      "dayNumber": 2,
+      "lastTitle": "纸页旧书店把线索推到了台前",
+      "playerCount": 0
+    }
+  ]
+}
