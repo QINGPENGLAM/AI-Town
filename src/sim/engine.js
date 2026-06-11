@@ -292,6 +292,7 @@ export async function advanceWorld(previousState, options = {}) {
         focusMemories,
         sharedTags,
         tone,
+        weather,
         relationShift: relationShiftTotal,
         rng,
       });
@@ -339,6 +340,8 @@ export async function advanceWorld(previousState, options = {}) {
     title: story.title,
     summary: story.summary,
     quote: story.quote,
+    visualDirection: story.visualDirection || null,
+    posterLine: story.posterLine || '',
     storyProvider: provider,
   };
   state.storyArchive = [state.lastDay, ...state.storyArchive].slice(0, 6);

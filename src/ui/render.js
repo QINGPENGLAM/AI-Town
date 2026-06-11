@@ -1,4 +1,25 @@
+import { buildNovelLineup, getCharacterArt, resolveSpeaker } from './characterVisuals.js';
 import { getReplayStage } from './replay.js';
+
+const IDLE_TOKEN_OFFSETS = [
+  [0, -10],
+  [11, 4],
+  [-11, 4],
+  [0, 14],
+  [14, -8],
+  [-14, -8],
+];
+
+const STAGE_PARTICLES = [
+  { left: 8, delay: '0ms', duration: '5.8s' },
+  { left: 16, delay: '700ms', duration: '6.6s' },
+  { left: 27, delay: '1200ms', duration: '5.2s' },
+  { left: 39, delay: '400ms', duration: '7.1s' },
+  { left: 52, delay: '1100ms', duration: '6.1s' },
+  { left: 66, delay: '200ms', duration: '5.5s' },
+  { left: 78, delay: '900ms', duration: '6.9s' },
+  { left: 88, delay: '1500ms', duration: '5.9s' },
+];
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -19,6 +40,258 @@ function createFocusBubbleStyle(location) {
   const left = clamp(location.x + horizontalShift, 18, 82);
   const top = clamp(location.y + verticalShift, 16, 84);
   return `left:${left}%;top:${top}%;`;
+}
+
+function getSlotThemeId(slot) {
+  if (slot === '清晨') {
+    return 'dawn';
+  }
+  if (slot === '午后') {
+    return 'day';
+  }
+  if (slot === '夜晚') {
+    return 'night';
+  }
+  return 'idle';
+}
+
+function getWeatherThemeId(label) {
+  if (label === '薄雾晴天') {
+    return 'mist';
+  }
+  if (label === '海风偏大') {
+    return 'wind';
+  }
+  if (label === '细雨落港') {
+    return 'rain';
+  }
+  if (label === '晚霞很亮') {
+    return 'sunset';
+  }
+  return 'calm';
+}
+
+function inferLegacyBeatTone(beat) {
+  const text = `${beat?.summary || ''} ${beat?.quote || ''}`;
+
+  if (text.includes('火药味') || text.includes('误判') || text.includes('收场') || text.includes('不同判断')) {
+    return 'tense';
+  }
+  if (text.includes('带笑') || text.includes('聊得飞快') || text.includes('免费送') || text.includes('试探')) {
+    return 'playful';
+  }
+  if (text.includes('更顺') || text.includes('接上话头') || text.includes('碎片') || text.includes('凑齐')) {
+    return 'warm';
+  }
+  if (beat?.kind === 'solo' || beat?.participants?.length === 1) {
+    return 'mysterious';
+  }
+  return 'warm';
+}
+
+function getBeatDirection(beat, weather) {
+  if (!beat) {
+    return null;
+  }
+
+  if (beat.direction) {
+    return beat.direction;
+  }
+
+  const tone = beat.tone || inferLegacyBeatTone(beat);
+  const directionByTone = {
+    warm: {
+      styleId: 'watercolor',
+      styleLabel: '市井江湖',
+      cameraId: 'push',
+      cameraLabel: beat.participants?.length > 1 ? '推镜对话中景' : '人物独白近景',
+      motionLabel: beat.participants?.length > 1 ? '并肩靠近与轻幅换步' : '停顿抬眼与轻微摆袖',
+    },
+    playful: {
+      styleId: 'storybook',
+      styleLabel: '快意游侠',
+      cameraId: 'track',
+      cameraLabel: beat.participants?.length > 1 ? '横移追拍镜头' : '轻快跟身镜头',
+      motionLabel: beat.participants?.length > 1 ? '抢话回身和快步试探' : '碎步探身和利落抬手',
+    },
+    tense: {
+      styleId: 'noir',
+      styleLabel: '刀锋夜话',
+      cameraId: 'locked',
+      cameraLabel: beat.participants?.length > 1 ? '压迫对峙近景' : '凝住不动的特写',
+      motionLabel: beat.participants?.length > 1 ? '停顿僵持和骤然逼近' : '收势站定和短促侧身',
+    },
+    mysterious: {
+      styleId: 'mist',
+      styleLabel: '夜雨疑云',
+      cameraId: 'drift',
+      cameraLabel: beat.participants?.length > 1 ? '错层窥看镜头' : '慢漂人物镜头',
+      motionLabel: beat.participants?.length > 1 ? '交错遮挡和缓慢错身' : '游移驻足和低幅回望',
+    },
+  };
+
+  const fxByWeather = {
+    薄雾晴天: { label: '纸灰浮尘', id: 'dust' },
+    海风偏大: { label: '旗角风切', id: 'gust' },
+    细雨落港: { label: '雨线和积水反光', id: 'rain' },
+    晚霞很亮: { label: '晚霞扫光', id: 'glow' },
+  };
+  const transitionBySlot = {
+    清晨: { label: '刷墨开场', id: 'brush-rise' },
+    午后: { label: '翻页切镜', id: 'page-slide' },
+    夜晚: { label: '帘落转场', id: 'curtain-fall' },
+  };
+
+  const base = directionByTone[tone] || directionByTone.mysterious;
+  const fx = fxByWeather[weather?.label] || { label: '空气尘纹', id: 'dust' };
+  const transition = transitionBySlot[beat.slot] || { label: '平切转场', id: 'page-slide' };
+  return {
+    tone,
+    ...base,
+    transitionId: transition.id,
+    transitionLabel: transition.label,
+    fxId: fx.id,
+    fxLabel: fx.label,
+    stageLabel: `${beat.locationName || '场景'}${beat.kind === 'encounter' ? '对手戏' : '独白段落'}`,
+  };
+}
+
+function createStaticStageCast(worldState) {
+  const locationsById = new Map(worldState.scene.locations.map((location) => [location.id, location]));
+  const buckets = new Map();
+
+  for (const character of worldState.characters) {
+    if (!buckets.has(character.locationId)) {
+      buckets.set(character.locationId, []);
+    }
+    buckets.get(character.locationId).push(character);
+  }
+
+  return [...buckets.entries()].flatMap(([locationId, characters]) => {
+    const location = locationsById.get(locationId);
+    if (!location) {
+      return [];
+    }
+
+    return characters.map((character, index) => {
+      const offset = IDLE_TOKEN_OFFSETS[index % IDLE_TOKEN_OFFSETS.length];
+      const ring = Math.floor(index / IDLE_TOKEN_OFFSETS.length);
+      const spread = ring * 6;
+
+      return {
+        character,
+        characterId: character.id,
+        location,
+        locationId,
+        x: clamp(location.x + offset[0], 8, 92),
+        y: clamp(location.y + offset[1] + spread, 10, 90),
+        isActive: false,
+      };
+    });
+  });
+}
+
+function getStageCast(worldState, replay) {
+  return replay.hasReplay ? replay.travelerStates : createStaticStageCast(worldState);
+}
+
+function getStageDirection(worldState, replay) {
+  const weather = worldState.lastDay?.weather;
+  const baseDirection =
+    worldState.lastDay?.visualDirection ||
+    getBeatDirection(worldState.lastDay?.beats?.[0], weather) ||
+    {};
+  const activeDirection = getBeatDirection(replay.activeBeat, weather) || {};
+  const merged = {
+    tone: 'idle',
+    styleId: 'paper',
+    styleLabel: '江湖待机',
+    paletteLabel: '旧宣纸和浅茶雾',
+    cameraId: 'settle',
+    cameraLabel: '平视定场镜头',
+    motionLabel: '轻微呼吸和低频摆动',
+    lightingLabel: '环境柔光',
+    transitionId: 'page-slide',
+    transitionLabel: '平切转场',
+    fxId: 'dust',
+    fxLabel: '纸面纹理',
+    stageLabel: '等待第一幕',
+    tagline: '先推进一天，舞台会按剧情自动切换画风和动作。',
+    ...baseDirection,
+    ...activeDirection,
+  };
+
+  return {
+    ...merged,
+    slotId: getSlotThemeId(replay.activeBeat?.slot),
+    weatherId: getWeatherThemeId(worldState.lastDay?.weather?.label),
+    title: replay.activeBeat
+      ? `${replay.activeBeat.slot} · ${replay.activeBeat.locationName}`
+      : `待机镜头 · ${worldState.scene.name}`,
+    castLine: replay.activeBeat
+      ? replay.activeBeat.participantNames.join('、')
+      : worldState.characters.map((character) => character.name).join('、'),
+    focusLine:
+      replay.activeBeat?.topicLabel ||
+      replay.activeBeat?.memoryTitle ||
+      worldState.lastDay?.posterLine ||
+      worldState.scene.subtitle,
+    quote:
+      replay.activeBeat?.quote ||
+      worldState.lastDay?.quote ||
+      '推进一天后，角色会带着新关系和新线索把舞台演起来。',
+  };
+}
+
+function renderNovelStage(worldState, replay, stageDirection) {
+  const lineup = buildNovelLineup(worldState, replay);
+  const speaker = resolveSpeaker(lineup);
+  const activeBeat = replay.activeBeat;
+
+  return `
+    <div class="novel-stage-overlay">
+      <div class="novel-scene-seal">
+        <span>${escapeHtml(stageDirection.transitionLabel)}</span>
+        <strong>${escapeHtml(stageDirection.title)}</strong>
+        <small>${escapeHtml(stageDirection.styleLabel)} · ${escapeHtml(stageDirection.fxLabel)}</small>
+      </div>
+      <div class="novel-portrait-lineup">
+        ${lineup
+          .map(
+            (character) => `
+              <article class="novel-portrait novel-portrait-${character.slot} ${character.isSpeaker ? 'novel-portrait-speaker' : ''} ${character.isParticipant ? 'novel-portrait-active' : 'novel-portrait-muted'}">
+                <div class="novel-portrait-frame">
+                  <img
+                    src="${escapeHtml(character.standee)}"
+                    alt="${escapeHtml(character.name)}"
+                    style="--portrait-scale:${character.art.scale};object-position:${character.art.portraitPosition};"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="novel-portrait-tag">
+                  <strong>${escapeHtml(character.name)}</strong>
+                  <span>${escapeHtml(character.isParticipant ? (character.isSpeaker ? '当前开口' : '同场登场') : character.role)}</span>
+                </div>
+              </article>
+            `,
+          )
+          .join('')}
+      </div>
+      <article class="novel-dialogue-box">
+        <div class="novel-dialogue-topline">
+          <span class="novel-nameplate">${escapeHtml(speaker?.name || '旁白')}</span>
+          <small>${escapeHtml(`${stageDirection.cameraLabel} · ${stageDirection.motionLabel}`)}</small>
+        </div>
+        <p class="novel-narration">${escapeHtml(activeBeat?.summary || stageDirection.focusLine)}</p>
+        <blockquote class="novel-quote">${escapeHtml(activeBeat?.quote || stageDirection.quote)}</blockquote>
+        <div class="novel-meta-strip">
+          <span>${escapeHtml(stageDirection.stageLabel)}</span>
+          <span>${escapeHtml(activeBeat?.topicLabel || stageDirection.focusLine)}</span>
+          <span>${escapeHtml(stageDirection.fxLabel)}</span>
+        </div>
+      </article>
+    </div>
+  `;
 }
 
 function renderBootingState(options) {
@@ -364,35 +637,35 @@ function renderReplayPanel(replay, options) {
       <div class="scene-replay scene-replay-empty">
         <p class="eyebrow">当日演出回放</p>
         <h3>推进一天后，这里会开始动起来。</h3>
-        <p class="muted">清晨、午后、夜晚的 NPC 位置和交流会在地图上回放出来，不再只是文字摘要。</p>
+        <p class="muted">清晨、午后、夜晚的 NPC 位置、画风和对白会一起进入 2D 舞台，不再只是文字摘要。</p>
       </div>
     `;
   }
 
   const activeBeat = replay.activeBeat;
+  const activeDirection = getBeatDirection(activeBeat, options.weather);
   const beatCount = replay.beats.length;
 
   return `
     <div class="scene-replay">
-      <div class="scene-replay-topline">
-        <div>
-          <p class="eyebrow">当日演出回放</p>
+      <div class="scene-replay-topline scene-replay-stagebar">
+        <button id="replay-prev" type="button" class="ghost-button scene-replay-step" ${options.playback.activeBeatIndex <= 0 ? 'disabled' : ''}>上一幕</button>
+        <div class="scene-replay-status">
+          <p class="eyebrow">幕切换</p>
           <h3>${escapeHtml(activeBeat.slot)} · ${escapeHtml(activeBeat.locationName)}</h3>
-          <p class="muted">${escapeHtml(activeBeat.participantNames.join('、'))}正在推进“${escapeHtml(activeBeat.topicLabel || activeBeat.memoryTitle)}”。</p>
+          <p class="muted">${escapeHtml(`第 ${options.playback.activeBeatIndex + 1} 幕 / 共 ${beatCount} 幕 · ${activeBeat.participantNames.join('、')}正在推进“${activeBeat.topicLabel || activeBeat.memoryTitle}”。`)}</p>
         </div>
-        <div class="scene-replay-controls">
-          <button id="replay-prev" type="button" class="ghost-button" ${options.playback.activeBeatIndex <= 0 ? 'disabled' : ''}>上一幕</button>
-          <button id="replay-auto" type="button" class="secondary-button" ${beatCount <= 1 ? 'disabled' : ''}>
-            ${options.playback.isPlaying ? '停止回放' : '自动回放'}
-          </button>
-          <button id="replay-next" type="button" class="ghost-button" ${options.playback.activeBeatIndex >= beatCount - 1 ? 'disabled' : ''}>下一幕</button>
-        </div>
+        <button id="replay-next" type="button" class="ghost-button scene-replay-step" ${options.playback.activeBeatIndex >= beatCount - 1 ? 'disabled' : ''}>下一幕</button>
+        <button id="replay-auto" type="button" class="secondary-button scene-replay-auto" ${beatCount <= 1 ? 'disabled' : ''}>
+          ${options.playback.isPlaying ? '停止回放' : '自动回放'}
+        </button>
       </div>
 
       <div class="scene-beat-strip">
         ${replay.beats
-          .map(
-            (beat, index) => `
+          .map((beat, index) => {
+            const beatDirection = getBeatDirection(beat, options.weather);
+            return `
               <button
                 type="button"
                 class="beat-pill ${index === options.playback.activeBeatIndex ? 'beat-pill-active' : ''}"
@@ -400,10 +673,10 @@ function renderReplayPanel(replay, options) {
               >
                 <span>${escapeHtml(beat.slot)}</span>
                 <strong>${escapeHtml(beat.participantNames.join('、'))}</strong>
-                <small>${escapeHtml(beat.locationName)}</small>
+                <small>${escapeHtml(`${beat.locationName} · ${beatDirection?.styleLabel || '剧情演出'}`)}</small>
               </button>
-            `,
-          )
+            `;
+          })
           .join('')}
       </div>
 
@@ -411,6 +684,7 @@ function renderReplayPanel(replay, options) {
         <article class="scene-dialogue-card">
           <p class="eyebrow">当前对白</p>
           <h4>${escapeHtml(activeBeat.participantNames.join('、'))}</h4>
+          <p class="scene-direction-line">${escapeHtml(`${activeDirection?.styleLabel || '剧情演出'} · ${activeDirection?.cameraLabel || '镜头推进'} · ${activeDirection?.motionLabel || '轻动作'}`)}</p>
           <p>${escapeHtml(activeBeat.summary)}</p>
           <blockquote>${escapeHtml(activeBeat.quote)}</blockquote>
         </article>
@@ -439,6 +713,8 @@ function renderReplayPanel(replay, options) {
 
 function renderLocationMap(worldState, options) {
   const replay = getReplayStage(worldState, options.playback?.activeBeatIndex || 0);
+  const stageCast = getStageCast(worldState, replay);
+  const stageDirection = getStageDirection(worldState, replay);
   const occupantsByLocation = replay.hasReplay ? replay.locationBuckets : new Map();
 
   if (!replay.hasReplay) {
@@ -450,82 +726,168 @@ function renderLocationMap(worldState, options) {
     }
   }
 
+  const activeLocationDescription =
+    replay.activeLocation?.description ||
+    worldState.scene.locations.find((location) => location.id === replay.activeBeat?.locationId)?.description ||
+    worldState.scene.subtitle;
+  const locationCards = worldState.scene.locations
+    .map((location) => {
+      const occupants = occupantsByLocation.get(location.id) || [];
+      return `
+        <article class="story-location-card ${replay.activeBeat?.locationId === location.id ? 'story-location-card-active' : ''}">
+          <div class="story-location-topline">
+            <strong>${escapeHtml(location.name)}</strong>
+            <span>${occupants.length} 人</span>
+          </div>
+          <small>${escapeHtml(location.tags.slice(0, 3).join(' / '))}</small>
+        </article>
+      `;
+    })
+    .join('');
+
   return `
     <section class="panel map-panel">
       <div class="panel-heading">
-        <p class="eyebrow">${replay.hasReplay ? '动态主地图' : '单场景主地图'}</p>
+        <p class="eyebrow">${replay.hasReplay ? '2D 动画舞台' : '待机舞台'}</p>
         <h2>${escapeHtml(worldState.scene.name)}</h2>
-        <p class="muted">${escapeHtml(replay.hasReplay ? '现在可以回放 NPC 在一天里的走位和互动。' : worldState.scene.subtitle)}</p>
+        <p class="muted">${escapeHtml(replay.hasReplay ? `${stageDirection.styleLabel} · ${stageDirection.cameraLabel} · ${stageDirection.fxLabel}` : '先推进一天，舞台就会根据剧情自动切换画风、粒子和角色动作。')}</p>
       </div>
-      <div class="scene-board">
-        ${worldState.scene.locations
-          .map((location) => {
-            const occupants = occupantsByLocation.get(location.id) || [];
-            return `
-              <article
-                class="scene-node ${location.indoor ? 'scene-node-indoor' : ''} ${replay.activeBeat?.locationId === location.id ? 'scene-node-active' : ''}"
-                style="left:${location.x}%;top:${location.y}%;"
-              >
-                <div class="scene-node-header">
-                  <h3>${escapeHtml(location.shortName)}</h3>
-                  <span>${occupants.length} 人</span>
-                </div>
-                <p>${escapeHtml(location.description)}</p>
-                <div class="occupants">
-                  ${occupants
-                    .map(
-                      (character) => `
-                        <span class="occupant ${replay.activeBeat?.participants.includes(character.id) ? 'occupant-active' : ''}" style="--occupant:${character.color}">
-                          ${escapeHtml(character.name)}
-                        </span>
-                      `,
-                    )
-                    .join('')}
-                </div>
-              </article>
-            `;
-          })
-          .join('')}
-        ${
-          replay.hasReplay
-            ? `
-              ${replay.travelerStates
-                .map((traveler) => {
-                  const from = options.playback.previousPositions?.[traveler.characterId] || traveler;
+      <div class="stage-layout">
+        <div class="stage-main">
+          <div class="scene-board story-stage story-stage-${escapeHtml(stageDirection.styleId)} story-stage-slot-${escapeHtml(stageDirection.slotId)} story-stage-weather-${escapeHtml(stageDirection.weatherId)} story-camera-${escapeHtml(stageDirection.cameraId)} story-transition-${escapeHtml(stageDirection.transitionId)} story-fx-${escapeHtml(stageDirection.fxId)}">
+            <div class="story-stage-backdrop">
+              <span class="story-stage-glow story-stage-glow-large"></span>
+              <span class="story-stage-glow story-stage-glow-small"></span>
+              <span class="story-stage-haze"></span>
+            </div>
+            <div class="story-stage-transition">
+              <span class="story-stage-stroke"></span>
+              <span class="story-stage-stroke"></span>
+              <span class="story-stage-stroke"></span>
+            </div>
+            <div class="story-stage-floor"></div>
+            <div class="story-stage-landmarks">
+              ${worldState.scene.locations
+                .map((location) => {
+                  const occupants = occupantsByLocation.get(location.id) || [];
                   return `
                     <article
-                      class="scene-traveler ${traveler.isActive ? 'scene-traveler-active' : ''}"
+                      class="stage-landmark stage-landmark-${location.id} ${location.indoor ? 'stage-landmark-indoor' : ''} ${replay.activeBeat?.locationId === location.id ? 'stage-landmark-active' : ''}"
+                      style="left:${location.x}%;top:${location.y}%;"
+                    >
+                      <span class="stage-landmark-body"></span>
+                      <div class="stage-landmark-label">
+                        <strong>${escapeHtml(location.shortName)}</strong>
+                        <span>${occupants.length} 人</span>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+            <div class="story-stage-particles">
+              ${STAGE_PARTICLES.map(
+                (particle) => `
+                  <span
+                    class="story-stage-particle"
+                    style="--particle-left:${particle.left}%;--particle-delay:${particle.delay};--particle-duration:${particle.duration};"
+                  ></span>
+                `,
+              ).join('')}
+            </div>
+            <div class="story-stage-cast">
+              ${stageCast
+                .map((traveler, index) => {
+                  const from = options.playback.previousPositions?.[traveler.characterId] || traveler;
+                  const art = getCharacterArt(traveler.characterId);
+                  return `
+                    <article
+                      class="stage-actor ${traveler.isActive ? 'stage-actor-active' : ''}"
                       style="
                         --from-x:${from.x}%;
                         --from-y:${from.y}%;
                         --to-x:${traveler.x}%;
                         --to-y:${traveler.y}%;
-                        --traveler:${traveler.character.color};
-                        --traveler-soft:${traveler.character.accent};
+                        --actor:${traveler.character.color};
+                        --actor-soft:${traveler.character.accent};
+                        --actor-delay:${index * 90}ms;
+                        --actor-float:${3.2 + index * 0.28}s;
+                        --actor-scale:${art.scale};
                       "
                     >
-                      <span class="scene-traveler-dot"></span>
-                      <strong>${escapeHtml(traveler.character.name)}</strong>
+                      <span class="stage-actor-shadow"></span>
+                      <span class="stage-actor-halo"></span>
+                      <span class="stage-actor-art">
+                        <img
+                          src="${escapeHtml(art.standee)}"
+                          alt="${escapeHtml(traveler.character.name)}"
+                          style="object-position:${art.portraitPosition};"
+                          loading="lazy"
+                        />
+                      </span>
+                      <div class="stage-actor-label">
+                        <strong>${escapeHtml(traveler.character.name)}</strong>
+                        <small>${escapeHtml(traveler.isActive ? stageDirection.motionLabel : traveler.location.shortName)}</small>
+                      </div>
                     </article>
                   `;
                 })
                 .join('')}
-              ${
-                replay.activeLocation
-                  ? `
-                    <article class="scene-focus-bubble" style="${createFocusBubbleStyle(replay.activeLocation)}">
-                      <p>${escapeHtml(replay.activeBeat.slot)} · ${escapeHtml(replay.activeLocation.shortName)}</p>
-                      <h3>${escapeHtml(replay.activeBeat.participantNames.join('、'))}</h3>
-                      <blockquote>${escapeHtml(replay.activeBeat.quote)}</blockquote>
-                    </article>
-                  `
-                  : ''
-              }
-            `
-            : ''
-        }
+            </div>
+            ${renderNovelStage(worldState, replay, stageDirection)}
+            ${
+              replay.activeLocation
+                ? `
+                  <article class="scene-focus-bubble" style="${createFocusBubbleStyle(replay.activeLocation)}">
+                    <p>${escapeHtml(replay.activeBeat.slot)} · ${escapeHtml(replay.activeLocation.shortName)}</p>
+                    <h3>${escapeHtml(replay.activeBeat.participantNames.join('、'))}</h3>
+                    <blockquote>${escapeHtml(replay.activeBeat.quote)}</blockquote>
+                  </article>
+                `
+                : ''
+            }
+          </div>
+          ${renderReplayPanel(replay, { ...options, weather: worldState.lastDay?.weather })}
+        </div>
+        <aside class="stage-sidebar">
+          <article class="stage-side-card">
+            <p class="eyebrow">${replay.hasReplay ? '当前镜头' : '舞台设定'}</p>
+            <h3>${escapeHtml(stageDirection.title)}</h3>
+            <p class="muted">${escapeHtml(activeLocationDescription)}</p>
+            <p class="stage-scene-cast">${escapeHtml(stageDirection.castLine)}</p>
+            <div class="stage-direction-strip stage-direction-strip-sidebar">
+              <article class="direction-chip">
+                <span>画风</span>
+                <strong>${escapeHtml(stageDirection.styleLabel)}</strong>
+              </article>
+              <article class="direction-chip">
+                <span>镜头</span>
+                <strong>${escapeHtml(stageDirection.cameraLabel)}</strong>
+              </article>
+              <article class="direction-chip">
+                <span>转场</span>
+                <strong>${escapeHtml(stageDirection.transitionLabel)}</strong>
+              </article>
+              <article class="direction-chip">
+                <span>特效</span>
+                <strong>${escapeHtml(stageDirection.fxLabel)}</strong>
+              </article>
+            </div>
+          </article>
+          <article class="stage-side-card">
+            <div class="stage-side-heading">
+              <div>
+                <p class="eyebrow">地点索引</p>
+                <h3>右侧场景标签</h3>
+              </div>
+              <span>${worldState.scene.locations.length} 处</span>
+            </div>
+            <div class="story-location-strip stage-location-strip">
+              ${locationCards}
+            </div>
+          </article>
+        </aside>
       </div>
-      ${renderReplayPanel(replay, options)}
     </section>
   `;
 }
@@ -541,9 +903,18 @@ function renderCharacterCards(worldState) {
       </div>
       <div class="character-grid">
         ${worldState.characters
-          .map(
-            (character) => `
+          .map((character) => {
+            const art = getCharacterArt(character.id);
+            return `
               <article class="character-card" style="--card-accent:${character.color};--card-soft:${character.accent}">
+                <div class="character-portrait">
+                  <img
+                    src="${escapeHtml(art.standee)}"
+                    alt="${escapeHtml(character.name)}"
+                    style="object-position:${art.cardPosition};"
+                    loading="lazy"
+                  />
+                </div>
                 <div class="character-topline">
                   <span class="avatar">${escapeHtml(character.name.slice(0, 1))}</span>
                   <div>
@@ -575,8 +946,8 @@ function renderCharacterCards(worldState) {
                 </div>
                 <p class="relationship-line">${escapeHtml(character.relationshipSummary || '关系还没开始波动。')}</p>
               </article>
-            `,
-          )
+            `;
+          })
           .join('')}
       </div>
     </section>
@@ -608,8 +979,9 @@ function renderDayStory(worldState, options) {
       <blockquote class="story-quote">${escapeHtml(day.quote)}</blockquote>
       <div class="timeline">
         ${day.beats
-          .map(
-            (beat, index) => `
+          .map((beat, index) => {
+            const beatDirection = getBeatDirection(beat, day.weather);
+            return `
               <button
                 type="button"
                 class="timeline-item timeline-item-button ${index === options.playback.activeBeatIndex ? 'timeline-item-active' : ''}"
@@ -620,11 +992,12 @@ function renderDayStory(worldState, options) {
                   <span>${escapeHtml(beat.locationName)}</span>
                 </div>
                 <h3>${escapeHtml(beat.participantNames.join('、'))}</h3>
+                <p class="timeline-scene-note">${escapeHtml(`${beatDirection?.styleLabel || '江湖演出'} · ${beatDirection?.transitionLabel || '切镜'} · ${beatDirection?.fxLabel || '场景特效'}`)}</p>
                 <p>${escapeHtml(beat.summary)}</p>
                 <p class="timeline-quote">${escapeHtml(beat.quote)}</p>
               </button>
-            `,
-          )
+            `;
+          })
           .join('')}
       </div>
     </section>
@@ -725,7 +1098,7 @@ export function renderApp(target, worldState, options) {
       <section class="hero">
         <div>
           <p class="eyebrow">AI 小镇 / NPC 社交游戏 MVP</p>
-          <h1>3 个角色在 1 个场景里，用 10 条记忆每天长出一段新剧情。</h1>
+          <h1>3 个角色会在 2D 舞台里，跟着剧情情绪自动换画风和演法。</h1>
           <p class="hero-copy">${escapeHtml(worldState.scene.overview)}</p>
           ${options.errorMessage ? `<p class="notice-banner notice-error">${escapeHtml(options.errorMessage)}</p>` : ''}
         </div>
@@ -762,8 +1135,8 @@ export function renderApp(target, worldState, options) {
       </section>
 
       <section class="content-grid">
+        ${renderLocationMap(worldState, options)}
         <div class="main-column">
-          ${renderLocationMap(worldState, options)}
           ${renderDayStory(worldState, options)}
           ${renderArchive(worldState)}
         </div>

@@ -20,8 +20,151 @@ function joinNames(participants) {
   return `${participants[0].name}、${participants[1].name}和${participants[2].name}`;
 }
 
+function inferSoloTone(focusMemory, location, weather, rng) {
+  const tags = focusMemory.tags || [];
+
+  if (
+    weather.label === '细雨落港' ||
+    tags.includes('秘密') ||
+    tags.includes('异样') ||
+    tags.includes('夜晚')
+  ) {
+    return 'mysterious';
+  }
+
+  if (location.indoor || tags.includes('热茶') || tags.includes('等待')) {
+    return 'warm';
+  }
+
+  if (tags.includes('流言') || tags.includes('聚会') || tags.includes('公告')) {
+    return rng() > 0.42 ? 'playful' : 'warm';
+  }
+
+  return rng() > 0.5 ? 'mysterious' : 'playful';
+}
+
+function createVisualDirection({ tone, slot, weather, location, focusTopic, kind, participantCount }) {
+  const styleLibrary = {
+    warm: {
+      styleId: 'watercolor',
+      styleLabel: '市井江湖',
+      paletteLabel: '旧纸暖金和茶汤褐绿',
+      cameraId: 'push',
+      cameraPair: '推镜对话中景',
+      cameraSolo: '人物独白近景',
+      motionPair: '并肩靠近与轻幅换步',
+      motionSolo: '停顿抬眼与轻微摆袖',
+    },
+    playful: {
+      styleId: 'storybook',
+      styleLabel: '快意游侠',
+      paletteLabel: '湖青、赭石和旧布米白',
+      cameraId: 'track',
+      cameraPair: '横移追拍镜头',
+      cameraSolo: '轻快跟身镜头',
+      motionPair: '抢话回身和快步试探',
+      motionSolo: '碎步探身和利落抬手',
+    },
+    tense: {
+      styleId: 'noir',
+      styleLabel: '刀锋夜话',
+      paletteLabel: '墨黑、旧金和冷灰留白',
+      cameraId: 'locked',
+      cameraPair: '压迫对峙近景',
+      cameraSolo: '凝住不动的特写',
+      motionPair: '停顿僵持和骤然逼近',
+      motionSolo: '收势站定和短促侧身',
+    },
+    mysterious: {
+      styleId: 'mist',
+      styleLabel: '夜雨疑云',
+      paletteLabel: '雨青、烟灰和潮木褐',
+      cameraId: 'drift',
+      cameraPair: '错层窥看镜头',
+      cameraSolo: '慢漂人物镜头',
+      motionPair: '交错遮挡和缓慢错身',
+      motionSolo: '游移驻足和低幅回望',
+    },
+  };
+
+  const lightingBySlot = {
+    清晨: '晨雾斜光',
+    午后: '日照切面',
+    夜晚: '檐灯冷边光',
+  };
+
+  const effectsByWeather = {
+    薄雾晴天: { label: '纸灰浮尘', id: 'dust' },
+    海风偏大: { label: '旗角风切', id: 'gust' },
+    细雨落港: { label: '雨线和积水反光', id: 'rain' },
+    晚霞很亮: { label: '晚霞扫光', id: 'glow' },
+  };
+  const transitionBySlot = {
+    清晨: { label: '刷墨开场', id: 'brush-rise' },
+    午后: { label: '翻页切镜', id: 'page-slide' },
+    夜晚: { label: '帘落转场', id: 'curtain-fall' },
+  };
+
+  const style = styleLibrary[tone] || styleLibrary.mysterious;
+  const isPairScene = participantCount > 1;
+  const effect = effectsByWeather[weather.label] || { label: '空气尘纹', id: 'dust' };
+  const transition = transitionBySlot[slot] || { label: '平切转场', id: 'page-slide' };
+
+  return {
+    tone,
+    styleId: style.styleId,
+    styleLabel: style.styleLabel,
+    paletteLabel: style.paletteLabel,
+    cameraId: style.cameraId,
+    cameraLabel: isPairScene ? style.cameraPair : style.cameraSolo,
+    motionLabel: isPairScene ? style.motionPair : style.motionSolo,
+    lightingLabel: lightingBySlot[slot] || '柔和环境光',
+    transitionId: transition.id,
+    transitionLabel: transition.label,
+    fxId: effect.id,
+    fxLabel: effect.label,
+    stageLabel: `${location.shortName}${kind === 'encounter' ? '对手戏' : '独白段落'}`,
+    tagline: `${focusTopic}把镜头拉向${location.shortName}`,
+  };
+}
+
+function createStoryDirection({ beats, weather, scene, highlight }) {
+  const toneCounts = beats.reduce((counts, beat) => {
+    const tone = beat.tone || beat.direction?.tone || 'mysterious';
+    counts.set(tone, (counts.get(tone) || 0) + 1);
+    return counts;
+  }, new Map());
+
+  const dominantTone =
+    [...toneCounts.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] ||
+    highlight?.tone ||
+    'mysterious';
+
+  return createVisualDirection({
+    tone: dominantTone,
+    slot: highlight?.slot || '夜晚',
+    weather,
+    location: {
+      shortName: highlight?.locationName || scene.name,
+    },
+    focusTopic: highlight?.topicLabel || highlight?.memoryTitle || scene.name,
+    kind: highlight?.kind || 'encounter',
+    participantCount: highlight?.participants?.length || 2,
+  });
+}
+
 export function createSoloBeat({ slot, character, focusMemory, location, weather, rng }) {
   const focusTopic = focusLabel(focusMemory);
+  const tone = inferSoloTone(focusMemory, location, weather, rng);
+  const direction = createVisualDirection({
+    tone,
+    slot,
+    weather,
+    location,
+    focusTopic,
+    kind: 'solo',
+    participantCount: 1,
+  });
   const actions = [
     `反复琢磨“${focusTopic}”`,
     `把新的猜想写进手账`,
@@ -43,6 +186,8 @@ export function createSoloBeat({ slot, character, focusMemory, location, weather
 
   return {
     kind: 'solo',
+    tone,
+    direction,
     slot,
     locationId: location.id,
     locationName: location.name,
@@ -64,6 +209,7 @@ export function createEncounterBeat({
   focusMemories,
   sharedTags,
   tone,
+  weather,
   relationShift,
   rng,
 }) {
@@ -112,9 +258,20 @@ export function createEncounterBeat({
       : relationShift < 0
         ? '他们之间留下了一点新的拉扯。'
         : '他们暂时谁也没彻底说服谁。';
+  const direction = createVisualDirection({
+    tone,
+    slot,
+    weather,
+    location,
+    focusTopic: sharedTags[0] || memoryFocus,
+    kind: 'encounter',
+    participantCount: participants.length,
+  });
 
   return {
     kind: 'encounter',
+    tone,
+    direction,
     slot,
     locationId: location.id,
     locationName: location.name,
@@ -134,6 +291,7 @@ export function buildDailyStory({ dayNumber, weather, scene, beats, relationChan
     beats.find((beat) => beat.kind === 'encounter' && beat.participants.length >= 2) || beats[0];
   const closingBeat = beats[beats.length - 1];
   const topRelation = relationChanges[0];
+  const visualDirection = createStoryDirection({ beats, weather, scene, highlight });
   const spark =
     highlight.participantNames.length > 1
       ? `${highlight.participantNames.join('、')}在${highlight.locationName}把一天的碎片扣到了一起`
@@ -157,5 +315,7 @@ export function buildDailyStory({ dayNumber, weather, scene, beats, relationChan
     title: pick(rng, titleOptions),
     summary: `第${dayNumber}天的${scene.name}是${weather.label}。${spark}。${closingBeat.summary} ${relationshipNote}`,
     quote: highlight.quote,
+    visualDirection,
+    posterLine: `${visualDirection.styleLabel} · ${visualDirection.cameraLabel} · ${visualDirection.fxLabel}`,
   };
 }
