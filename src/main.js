@@ -34,6 +34,7 @@ let playbackState = {
   previousPositions: {},
   replayKey: '',
 };
+let activeDashboardTab = 'story';
 let hasEnteredPortal = false;
 let isAutoPlaying = false;
 let isBusy = false;
@@ -325,6 +326,7 @@ function render() {
     players: presenceState.players,
     messages: presenceState.messages,
     viewer: viewerState,
+    activeDashboardTab,
     playback: {
       activeBeatIndex: playbackState.activeBeatIndex,
       isPlaying: playbackState.isPlaying,
@@ -366,6 +368,17 @@ function render() {
   document.querySelector('#auto-play').addEventListener('click', autoPlayThreeDays);
   document.querySelector('#retry-day').addEventListener('click', retryCurrentDay);
   document.querySelector('#reset-world').addEventListener('click', resetWorld);
+
+  document.querySelectorAll('[data-dashboard-tab]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const nextTab = button.getAttribute('data-dashboard-tab');
+      if (!nextTab || nextTab === activeDashboardTab) {
+        return;
+      }
+      activeDashboardTab = nextTab;
+      render();
+    });
+  });
 
   const replayPrevButton = document.querySelector('#replay-prev');
   if (replayPrevButton) {

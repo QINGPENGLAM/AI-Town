@@ -424,63 +424,77 @@ function renderEntrancePage(options) {
 function renderRoomPanel(options) {
   const rooms = options.rooms || [];
   const currentRoom = options.currentRoom;
+  const currentLink = options.shareLink ? new URL(options.shareLink).search : '';
 
   return `
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">共享房间</p>
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
+        <p class="eyebrow">房间总览</p>
         <h2>${escapeHtml(currentRoom?.name || '未选择房间')}</h2>
-        <p class="muted">每个房间都是独立的小镇进度，适合做不同剧情分支或分享专属入口。</p>
+        <p class="muted">当前剧情在哪个房间、进行到哪一天，一眼就能看到。</p>
       </div>
-      <div class="room-highlight">
-        <div>
-          <span>当前房间 ID</span>
-          <strong>${escapeHtml(currentRoom?.id || '-')}</strong>
+      <div class="compact-stats compact-stats-room">
+        <article class="compact-stat">
+          <span>Day</span>
+          <strong>${escapeHtml(String(currentRoom?.dayNumber || 1))}</strong>
+        </article>
+        <article class="compact-stat">
+          <span>玩家</span>
+          <strong>${escapeHtml(String(currentRoom?.playerCount || 0))}</strong>
+        </article>
+        <article class="compact-stat compact-stat-wide">
+          <span>入口</span>
+          <strong>${escapeHtml(currentLink || `?room=${currentRoom?.id || ''}`)}</strong>
+        </article>
+      </div>
+      <p class="compact-panel-note">${escapeHtml(currentRoom?.lastTitle || '还没开演')}</p>
+      <details class="compact-details">
+        <summary>
+          <span>切换或新建房间</span>
+          <small>${rooms.length} 个房间</small>
+        </summary>
+        <div class="compact-details-body">
+          <form id="room-create-form" class="room-create room-create-compact">
+            <label class="sr-only" for="room-name-input">新房间名称</label>
+            <input
+              id="room-name-input"
+              class="room-input"
+              type="text"
+              name="roomName"
+              maxlength="24"
+              placeholder="给新房间起个名字"
+              value="${escapeHtml(options.draftRoomName || '')}"
+              ${options.isBusy ? 'disabled' : ''}
+            />
+            <button type="submit" class="secondary-button" ${options.isBusy ? 'disabled' : ''}>新建房间</button>
+          </form>
+          <div class="room-list room-list-compact">
+            ${rooms
+              .map(
+                (room) => `
+                  <article class="room-card ${room.id === currentRoom?.id ? 'room-card-active' : ''}">
+                    <div class="room-card-topline">
+                      <div>
+                        <h3>${escapeHtml(room.name)}</h3>
+                        <p>Day ${room.dayNumber} · ${room.playerCount || 0} 位玩家</p>
+                      </div>
+                      ${room.id === currentRoom?.id ? '<span class="room-badge">当前</span>' : ''}
+                    </div>
+                    <button
+                      type="button"
+                      class="ghost-button room-switch-button"
+                      data-room-switch="${escapeHtml(room.id)}"
+                      ${options.isBusy || room.id === currentRoom?.id ? 'disabled' : ''}
+                    >
+                      ${room.id === currentRoom?.id ? '正在查看' : '切换'}
+                    </button>
+                  </article>
+                `,
+              )
+              .join('')}
+          </div>
         </div>
-        <div>
-          <span>房间链接</span>
-          <small class="room-link">${escapeHtml(options.shareLink || '-')}</small>
-        </div>
-      </div>
-      <form id="room-create-form" class="room-create">
-        <label class="sr-only" for="room-name-input">新房间名称</label>
-        <input
-          id="room-name-input"
-          class="room-input"
-          type="text"
-          name="roomName"
-          maxlength="24"
-          placeholder="给新房间起个名字"
-          value="${escapeHtml(options.draftRoomName || '')}"
-          ${options.isBusy ? 'disabled' : ''}
-        />
-        <button type="submit" class="secondary-button" ${options.isBusy ? 'disabled' : ''}>新建房间</button>
-      </form>
-      <div class="room-list">
-        ${rooms
-          .map(
-            (room) => `
-              <article class="room-card ${room.id === currentRoom?.id ? 'room-card-active' : ''}">
-                <div class="room-card-topline">
-                  <div>
-                    <h3>${escapeHtml(room.name)}</h3>
-                    <p>Day ${room.dayNumber} · ${room.playerCount || 0} 位玩家 · ${escapeHtml(room.lastTitle)}</p>
-                  </div>
-                  ${room.id === currentRoom?.id ? '<span class="room-badge">当前</span>' : ''}
-                </div>
-                <button
-                  type="button"
-                  class="ghost-button room-switch-button"
-                  data-room-switch="${escapeHtml(room.id)}"
-                  ${options.isBusy || room.id === currentRoom?.id ? 'disabled' : ''}
-                >
-                  ${room.id === currentRoom?.id ? '正在查看' : '切换到这个房间'}
-                </button>
-              </article>
-            `,
-          )
-          .join('')}
-      </div>
+      </details>
     </section>
   `;
 }
@@ -492,75 +506,50 @@ function renderPresencePanel(options) {
   const isPlayerMode = viewer.mode === 'player';
 
   return `
-    <section class="panel">
-      <div class="panel-heading">
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
         <p class="eyebrow">进入房间</p>
-        <h2>${isPlayerMode ? `你是 ${escapeHtml(viewer.currentPlayer?.name || '玩家')}` : '先看懂玩法，再决定要不要加入'}</h2>
+        <h2>${isPlayerMode ? `你是 ${escapeHtml(viewer.currentPlayer?.name || '玩家')}` : '旁观中'}</h2>
         <p class="muted">
           ${isPlayerMode
             ? '你的发言会进入房间聊天，并作为新流言写进世界记忆池。'
-            : '这是一个“你说一句话，NPC 明天会把它带进剧情里”的小镇房间。'}
+            : '想影响剧情时再加入，不需要先看完整长说明。'}
         </p>
       </div>
-      <div class="how-to-play">
-        <div class="how-to-play-header">
-          <strong>30 秒玩法说明</strong>
-          <span>${isPlayerMode ? '你已经在房间里了' : '第一次进来建议先看这里'}</span>
-        </div>
-        <div class="how-to-play-steps">
-          <article class="guide-step">
-            <span class="guide-step-number">1</span>
-            <div>
-              <h3>先选房间</h3>
-              <p>上方可以切换已有房间，或者新建一个自己的房间开始独立剧情。</p>
-            </div>
-          </article>
-          <article class="guide-step">
-            <span class="guide-step-number">2</span>
-            <div>
-              <h3>两种进入方式</h3>
-              <p>不想参与就继续旁观；想影响剧情就输入昵称，以玩家身份加入房间。</p>
-            </div>
-          </article>
-          <article class="guide-step">
-            <span class="guide-step-number">3</span>
-            <div>
-              <h3>发一句话就能改剧情</h3>
-              <p>你的消息会进入房间聊天，也会变成“玩家消息”写进世界记忆。</p>
-            </div>
-          </article>
-          <article class="guide-step">
-            <span class="guide-step-number">4</span>
-            <div>
-              <h3>推进一天看结果</h3>
-              <p>点击“推进一天”，观察 NPC 会不会把你的线索、流言或提醒带进第二天。</p>
-            </div>
-          </article>
-        </div>
+      <div class="compact-stats">
+        <article class="compact-stat">
+          <span>房间玩家</span>
+          <strong>${players.length}</strong>
+        </article>
+        <article class="compact-stat">
+          <span>聊天</span>
+          <strong>${messages.length}</strong>
+        </article>
+        <article class="compact-stat">
+          <span>模式</span>
+          <strong>${escapeHtml(isPlayerMode ? '玩家' : '旁观')}</strong>
+        </article>
       </div>
       ${
         isPlayerMode
           ? `
-            <div class="presence-status">
-              <span>当前身份</span>
-              <strong>${escapeHtml(viewer.currentPlayer?.name || '玩家')}</strong>
-              <button id="spectate-room" type="button" class="ghost-button">切换为旁观</button>
-            </div>
-            <form id="player-chat-form" class="presence-form">
+            <form id="player-chat-form" class="presence-form presence-form-compact">
               <label class="sr-only" for="player-chat-input">发送房间消息</label>
-              <textarea
+              <input
                 id="player-chat-input"
-                class="room-textarea"
+                class="room-input"
+                type="text"
                 maxlength="220"
                 placeholder="给 NPC 或房间里的其他玩家留一句话"
+                value="${escapeHtml(viewer.chatDraft || '')}"
                 ${options.isBusy ? 'disabled' : ''}
-              >${escapeHtml(viewer.chatDraft || '')}</textarea>
+              />
               <button type="submit" class="primary-button" ${options.isBusy ? 'disabled' : ''}>发送消息</button>
+              <button id="spectate-room" type="button" class="ghost-button" ${options.isBusy ? 'disabled' : ''}>切换为旁观</button>
             </form>
           `
           : `
-            <form id="player-join-form" class="presence-form">
-              <p class="form-helper">如果你只是想看剧情，点“继续旁观”；如果你想插一句话影响 NPC，输入昵称后加入。</p>
+            <form id="player-join-form" class="presence-form presence-form-compact">
               <label class="sr-only" for="player-name-input">玩家昵称</label>
               <input
                 id="player-name-input"
@@ -576,57 +565,75 @@ function renderPresencePanel(options) {
             </form>
           `
       }
-      <div class="presence-roster">
-        <div class="presence-title-row">
-          <h3>房间玩家</h3>
-          <span>${players.length} 人</span>
+      <details class="compact-details">
+        <summary>
+          <span>30 秒玩法说明</span>
+          <small>${isPlayerMode ? '你已加入' : '可选阅读'}</small>
+        </summary>
+        <div class="compact-details-body">
+          <ol class="compact-guide-list">
+            <li><strong>先选房间</strong><span>上方可以切换已有房间，或者新建一个自己的房间开始独立剧情。</span></li>
+            <li><strong>决定旁观还是加入</strong><span>先旁观即可；想影响剧情时再输入昵称加入。</span></li>
+            <li><strong>发言会进记忆池</strong><span>你的消息会进入房间聊天，也会变成“玩家消息”写进世界记忆。</span></li>
+            <li><strong>推进一天看结果</strong><span>点击“推进一天”，看 NPC 会不会把你的线索带进第二天。</span></li>
+          </ol>
         </div>
-        <div class="chip-row">
-          ${
-            players.length > 0
-              ? players
-                  .map(
-                    (player) => `
-                      <span class="chip ${viewer.currentPlayer?.id === player.id ? 'chip-active' : ''}">
-                        ${escapeHtml(player.name)}
-                      </span>
-                    `,
-                  )
-                  .join('')
-              : '<span class="muted">暂时还没有玩家加入。</span>'
-          }
+      </details>
+      <details class="compact-details">
+        <summary>
+          <span>房间玩家</span>
+          <small>${players.length} 人</small>
+        </summary>
+        <div class="compact-details-body presence-roster">
+          <div class="chip-row">
+            ${
+              players.length > 0
+                ? players
+                    .map(
+                      (player) => `
+                        <span class="chip ${viewer.currentPlayer?.id === player.id ? 'chip-active' : ''}">
+                          ${escapeHtml(player.name)}
+                        </span>
+                      `,
+                    )
+                    .join('')
+                : '<span class="muted">暂时还没有玩家加入。</span>'
+            }
+          </div>
         </div>
-      </div>
-      <div class="presence-chat">
-        <div class="presence-title-row">
-          <h3>房间聊天</h3>
-          <span>${messages.length} 条</span>
+      </details>
+      <details class="compact-details">
+        <summary>
+          <span>房间聊天</span>
+          <small>${messages.length} 条</small>
+        </summary>
+        <div class="compact-details-body presence-chat compact-scroll">
+          <div class="message-list">
+            ${
+              messages.length > 0
+                ? messages
+                    .map(
+                      (message) => `
+                        <article class="message-card ${message.type === 'system' ? 'message-card-system' : ''}">
+                          <div class="message-header">
+                            <strong>${escapeHtml(message.authorName)}</strong>
+                            <span>${escapeHtml(new Date(message.createdAt).toLocaleString('zh-CN', {
+                              month: 'numeric',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            }))}</span>
+                          </div>
+                          <p>${escapeHtml(message.text)}</p>
+                        </article>
+                      `,
+                    )
+                    .join('')
+                : '<p class="muted">这个房间还没有聊天记录。</p>'
+            }
+          </div>
         </div>
-        <div class="message-list">
-          ${
-            messages.length > 0
-              ? messages
-                  .map(
-                    (message) => `
-                      <article class="message-card ${message.type === 'system' ? 'message-card-system' : ''}">
-                        <div class="message-header">
-                          <strong>${escapeHtml(message.authorName)}</strong>
-                          <span>${escapeHtml(new Date(message.createdAt).toLocaleString('zh-CN', {
-                            month: 'numeric',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          }))}</span>
-                        </div>
-                        <p>${escapeHtml(message.text)}</p>
-                      </article>
-                    `,
-                  )
-                  .join('')
-              : '<p class="muted">这个房间还没有聊天记录。</p>'
-          }
-        </div>
-      </div>
+      </details>
     </section>
   `;
 }
@@ -679,34 +686,41 @@ function renderReplayPanel(replay, options) {
           })
           .join('')}
       </div>
-
-      <div class="scene-replay-grid">
-        <article class="scene-dialogue-card">
-          <p class="eyebrow">当前对白</p>
-          <h4>${escapeHtml(activeBeat.participantNames.join('、'))}</h4>
-          <p class="scene-direction-line">${escapeHtml(`${activeDirection?.styleLabel || '剧情演出'} · ${activeDirection?.cameraLabel || '镜头推进'} · ${activeDirection?.motionLabel || '轻动作'}`)}</p>
-          <p>${escapeHtml(activeBeat.summary)}</p>
-          <blockquote>${escapeHtml(activeBeat.quote)}</blockquote>
-        </article>
-        <article class="scene-dialogue-card scene-dialogue-card-muted">
-          <p class="eyebrow">同一时段，其他地方</p>
-          <h4>${escapeHtml(activeBeat.slot)}里还发生了什么</h4>
-          ${
-            replay.parallelBeats.length > 0
-              ? replay.parallelBeats
-                  .map(
-                    (beat) => `
-                      <div class="parallel-beat">
-                        <strong>${escapeHtml(beat.locationName)} · ${escapeHtml(beat.participantNames.join('、'))}</strong>
-                        <p>${escapeHtml(beat.summary)}</p>
-                      </div>
-                    `,
-                  )
-                  .join('')
-              : '<p class="muted">这一时段大家都聚在同一处，剧情火力集中在这里。</p>'
-          }
-        </article>
-      </div>
+      <details class="compact-details scene-replay-details">
+        <summary>
+          <span>展开当前剧情说明</span>
+          <small>${replay.parallelBeats.length > 0 ? `还有 ${replay.parallelBeats.length} 条支线` : '聚焦当前主线'}</small>
+        </summary>
+        <div class="compact-details-body">
+          <div class="scene-replay-grid">
+            <article class="scene-dialogue-card">
+              <p class="eyebrow">当前对白</p>
+              <h4>${escapeHtml(activeBeat.participantNames.join('、'))}</h4>
+              <p class="scene-direction-line">${escapeHtml(`${activeDirection?.styleLabel || '剧情演出'} · ${activeDirection?.cameraLabel || '镜头推进'} · ${activeDirection?.motionLabel || '轻动作'}`)}</p>
+              <p>${escapeHtml(activeBeat.summary)}</p>
+              <blockquote>${escapeHtml(activeBeat.quote)}</blockquote>
+            </article>
+            <article class="scene-dialogue-card scene-dialogue-card-muted">
+              <p class="eyebrow">同一时段，其他地方</p>
+              <h4>${escapeHtml(activeBeat.slot)}里还发生了什么</h4>
+              ${
+                replay.parallelBeats.length > 0
+                  ? replay.parallelBeats
+                      .map(
+                        (beat) => `
+                          <div class="parallel-beat">
+                            <strong>${escapeHtml(beat.locationName)} · ${escapeHtml(beat.participantNames.join('、'))}</strong>
+                            <p>${escapeHtml(beat.summary)}</p>
+                          </div>
+                        `,
+                      )
+                      .join('')
+                  : '<p class="muted">这一时段大家都聚在同一处，剧情火力集中在这里。</p>'
+              }
+            </article>
+          </div>
+        </div>
+      </details>
     </div>
   `;
 }
@@ -896,17 +910,18 @@ function renderCharacterCards(worldState) {
   const locationNameById = new Map(worldState.scene.locations.map((location) => [location.id, location.name]));
 
   return `
-    <section class="panel">
-      <div class="panel-heading">
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
         <p class="eyebrow">3 个角色</p>
         <h2>NPC 状态</h2>
+        <p class="muted">只保留判断剧情走向最关键的状态。</p>
       </div>
       <div class="character-grid">
         ${worldState.characters
           .map((character) => {
             const art = getCharacterArt(character.id);
             return `
-              <article class="character-card" style="--card-accent:${character.color};--card-soft:${character.accent}">
+              <article class="character-card character-card-compact" style="--card-accent:${character.color};--card-soft:${character.accent}">
                 <div class="character-portrait">
                   <img
                     src="${escapeHtml(art.standee)}"
@@ -922,29 +937,30 @@ function renderCharacterCards(worldState) {
                     <p>${escapeHtml(character.role)}</p>
                   </div>
                 </div>
-                <p class="character-summary">${escapeHtml(character.summary)}</p>
-                <dl class="fact-list">
-                  <div>
-                    <dt>当前地点</dt>
-                    <dd>${escapeHtml(locationNameById.get(character.locationId) || '-')}</dd>
-                  </div>
-                  <div>
-                    <dt>目标</dt>
-                    <dd>${escapeHtml(character.goal)}</dd>
-                  </div>
-                  <div>
-                    <dt>情绪</dt>
-                    <dd>${escapeHtml(character.mood)}</dd>
-                  </div>
-                  <div>
-                    <dt>今日意图</dt>
-                    <dd>${escapeHtml(character.todayIntent)}</dd>
-                  </div>
-                </dl>
+                <div class="compact-stats compact-stats-character">
+                  <article class="compact-stat">
+                    <span>地点</span>
+                    <strong>${escapeHtml(locationNameById.get(character.locationId) || '-')}</strong>
+                  </article>
+                  <article class="compact-stat">
+                    <span>情绪</span>
+                    <strong>${escapeHtml(character.mood)}</strong>
+                  </article>
+                </div>
+                <p class="character-goal-line"><strong>今日意图</strong>${escapeHtml(character.todayIntent)}</p>
+                <p class="character-summary">${escapeHtml(character.goal)}</p>
                 <div class="chip-row">
                   ${character.traits.map((trait) => `<span class="chip">${escapeHtml(trait)}</span>`).join('')}
                 </div>
-                <p class="relationship-line">${escapeHtml(character.relationshipSummary || '关系还没开始波动。')}</p>
+                <details class="compact-details compact-details-inline">
+                  <summary>
+                    <span>关系变化</span>
+                    <small>展开</small>
+                  </summary>
+                  <div class="compact-details-body">
+                    <p class="relationship-line">${escapeHtml(character.relationshipSummary || '关系还没开始波动。')}</p>
+                  </div>
+                </details>
               </article>
             `;
           })
@@ -970,80 +986,105 @@ function renderDayStory(worldState, options) {
   }
 
   return `
-    <section class="panel">
-      <div class="panel-heading">
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
         <p class="eyebrow">每日小剧情</p>
         <h2>${escapeHtml(day.title)}</h2>
         <p class="muted">${escapeHtml(day.summary)}</p>
       </div>
       <blockquote class="story-quote">${escapeHtml(day.quote)}</blockquote>
-      <div class="timeline">
-        ${day.beats
-          .map((beat, index) => {
-            const beatDirection = getBeatDirection(beat, day.weather);
-            return `
-              <button
-                type="button"
-                class="timeline-item timeline-item-button ${index === options.playback.activeBeatIndex ? 'timeline-item-active' : ''}"
-                data-beat-index="${index}"
-              >
-                <div class="timeline-meta">
-                  <span>${escapeHtml(beat.slot)}</span>
-                  <span>${escapeHtml(beat.locationName)}</span>
-                </div>
-                <h3>${escapeHtml(beat.participantNames.join('、'))}</h3>
-                <p class="timeline-scene-note">${escapeHtml(`${beatDirection?.styleLabel || '江湖演出'} · ${beatDirection?.transitionLabel || '切镜'} · ${beatDirection?.fxLabel || '场景特效'}`)}</p>
-                <p>${escapeHtml(beat.summary)}</p>
-                <p class="timeline-quote">${escapeHtml(beat.quote)}</p>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
+      <details class="compact-details day-story-details">
+        <summary>
+          <span>展开全部幕摘要</span>
+          <small>${day.beats.length} 幕</small>
+        </summary>
+        <div class="compact-details-body">
+          <div class="timeline">
+            ${day.beats
+              .map((beat, index) => {
+                const beatDirection = getBeatDirection(beat, day.weather);
+                return `
+                  <button
+                    type="button"
+                    class="timeline-item timeline-item-button ${index === options.playback.activeBeatIndex ? 'timeline-item-active' : ''}"
+                    data-beat-index="${index}"
+                  >
+                    <div class="timeline-meta">
+                      <span>${escapeHtml(beat.slot)}</span>
+                      <span>${escapeHtml(beat.locationName)}</span>
+                    </div>
+                    <h3>${escapeHtml(beat.participantNames.join('、'))}</h3>
+                    <p class="timeline-scene-note">${escapeHtml(`${beatDirection?.styleLabel || '江湖演出'} · ${beatDirection?.transitionLabel || '切镜'} · ${beatDirection?.fxLabel || '场景特效'}`)}</p>
+                    <p>${escapeHtml(beat.summary)}</p>
+                    <p class="timeline-quote">${escapeHtml(beat.quote)}</p>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </details>
     </section>
   `;
 }
 
 function renderMemoryLists(worldState) {
   return `
-    <section class="panel panel-split">
-      <div>
-        <div class="panel-heading">
-          <p class="eyebrow">10 条种子记忆</p>
-          <h2>初始记忆池</h2>
-        </div>
-        <div class="memory-list">
-          ${worldState.seedMemories
-            .map(
-              (memory) => `
-                <article class="memory-card">
-                  <h3>${escapeHtml(memory.title)}</h3>
-                  <p>${escapeHtml(memory.text)}</p>
-                </article>
-              `,
-            )
-            .join('')}
-        </div>
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
+        <p class="eyebrow">世界记忆</p>
+        <h2>记忆池</h2>
+        <p class="muted">默认先收起来，需要追溯时再展开，不占主界面高度。</p>
       </div>
-      <div>
-        <div class="panel-heading">
-          <p class="eyebrow">新生成</p>
-          <h2>最近记忆</h2>
-        </div>
-        <div class="memory-list recent-memory-list">
-          ${worldState.generatedMemories.length > 0
-            ? worldState.generatedMemories
-                .map(
-                  (memory) => `
-                    <article class="memory-card recent-memory">
-                      <h3>${escapeHtml(memory.title)}</h3>
-                      <p>${escapeHtml(memory.text)}</p>
-                    </article>
-                  `,
-                )
-                .join('')
-            : '<p class="muted">今天还没有新记忆入库。</p>'}
-        </div>
+      <div class="compact-stats">
+        <article class="compact-stat">
+          <span>种子记忆</span>
+          <strong>${worldState.seedMemories.length}</strong>
+        </article>
+        <article class="compact-stat">
+          <span>新生成</span>
+          <strong>${worldState.generatedMemories.length}</strong>
+        </article>
+      </div>
+      <div class="panel-split panel-split-compact">
+        <details class="compact-details">
+          <summary>
+            <span>初始记忆池</span>
+            <small>${worldState.seedMemories.length} 条</small>
+          </summary>
+          <div class="compact-details-body memory-list compact-scroll">
+            ${worldState.seedMemories
+              .map(
+                (memory) => `
+                  <article class="memory-card">
+                    <h3>${escapeHtml(memory.title)}</h3>
+                    <p>${escapeHtml(memory.text)}</p>
+                  </article>
+                `,
+              )
+              .join('')}
+          </div>
+        </details>
+        <details class="compact-details">
+          <summary>
+            <span>最近记忆</span>
+            <small>${worldState.generatedMemories.length} 条</small>
+          </summary>
+          <div class="compact-details-body memory-list recent-memory-list compact-scroll">
+            ${worldState.generatedMemories.length > 0
+              ? worldState.generatedMemories
+                  .map(
+                    (memory) => `
+                      <article class="memory-card recent-memory">
+                        <h3>${escapeHtml(memory.title)}</h3>
+                        <p>${escapeHtml(memory.text)}</p>
+                      </article>
+                    `,
+                  )
+                  .join('')
+              : '<p class="muted">今天还没有新记忆入库。</p>'}
+          </div>
+        </details>
       </div>
     </section>
   `;
@@ -1055,23 +1096,107 @@ function renderArchive(worldState) {
   }
 
   return `
-    <section class="panel">
-      <div class="panel-heading">
+    <section class="panel compact-panel">
+      <div class="panel-heading compact-heading">
         <p class="eyebrow">故事回看</p>
         <h2>最近 6 天</h2>
       </div>
-      <div class="archive-grid">
-        ${worldState.storyArchive
+      <details class="compact-details">
+        <summary>
+          <span>展开近期剧情</span>
+          <small>${worldState.storyArchive.length} 天</small>
+        </summary>
+        <div class="compact-details-body">
+          <div class="archive-grid">
+            ${worldState.storyArchive
+              .map(
+                (day) => `
+                  <article class="archive-card">
+                    <span>Day ${day.dayNumber}</span>
+                    <h3>${escapeHtml(day.title)}</h3>
+                    <p>${escapeHtml(day.summary)}</p>
+                  </article>
+                `,
+              )
+              .join('')}
+          </div>
+        </div>
+      </details>
+    </section>
+  `;
+}
+
+function renderDashboard(worldState, options) {
+  const tabs = [
+    {
+      id: 'story',
+      label: '剧情',
+      meta: worldState.lastDay ? `${worldState.lastDay.beats.length} 幕` : '等待开场',
+    },
+    {
+      id: 'room',
+      label: '房间',
+      meta: `Day ${options.currentRoom?.dayNumber || 1}`,
+    },
+    {
+      id: 'presence',
+      label: '互动',
+      meta: `${options.players?.length || 0} 人 / ${options.messages?.length || 0} 条`,
+    },
+    {
+      id: 'cast',
+      label: '角色',
+      meta: `${worldState.characters.length} 人`,
+    },
+    {
+      id: 'memory',
+      label: '记忆',
+      meta: `${worldState.seedMemories.length + worldState.generatedMemories.length} 条`,
+    },
+  ];
+
+  const activeTab = tabs.some((tab) => tab.id === options.activeDashboardTab) ? options.activeDashboardTab : 'story';
+  let content = '';
+
+  if (activeTab === 'story') {
+    content = `
+      <div class="dashboard-pane-stack">
+        ${renderDayStory(worldState, options)}
+        ${renderArchive(worldState)}
+      </div>
+    `;
+  } else if (activeTab === 'room') {
+    content = renderRoomPanel(options);
+  } else if (activeTab === 'presence') {
+    content = renderPresencePanel(options);
+  } else if (activeTab === 'cast') {
+    content = renderCharacterCards(worldState);
+  } else if (activeTab === 'memory') {
+    content = renderMemoryLists(worldState);
+  }
+
+  return `
+    <section class="dashboard-shell">
+      <div class="dashboard-tabbar" role="tablist" aria-label="信息面板">
+        ${tabs
           .map(
-            (day) => `
-              <article class="archive-card">
-                <span>Day ${day.dayNumber}</span>
-                <h3>${escapeHtml(day.title)}</h3>
-                <p>${escapeHtml(day.summary)}</p>
-              </article>
+            (tab) => `
+              <button
+                type="button"
+                class="dashboard-tab ${tab.id === activeTab ? 'dashboard-tab-active' : ''}"
+                data-dashboard-tab="${tab.id}"
+                role="tab"
+                aria-selected="${tab.id === activeTab ? 'true' : 'false'}"
+              >
+                <strong>${escapeHtml(tab.label)}</strong>
+                <span>${escapeHtml(tab.meta)}</span>
+              </button>
             `,
           )
           .join('')}
+      </div>
+      <div class="dashboard-pane">
+        ${content}
       </div>
     </section>
   `;
@@ -1092,23 +1217,32 @@ export function renderApp(target, worldState, options) {
   const providerLabel = options.runtime?.storyProvider?.label || '未设置';
   const persistenceLabel = options.runtime?.persistence?.label || '未设置';
   const persistencePath = options.runtime?.persistence?.path || '';
+  const currentRoom = options.currentRoom || null;
+  const currentWeather = worldState.lastDay?.weather?.label || '等待开场';
+  const currentTitle = worldState.lastDay?.title || '今天还没开演';
+  const playerCount = options.players?.length || 0;
+  const viewerModeLabel = options.viewer?.mode === 'player' ? `玩家：${options.viewer?.currentPlayer?.name || '已加入'}` : '旁观模式';
 
   target.innerHTML = `
     <main class="app-shell">
-      <section class="hero">
-        <div>
+      <section class="hero hero-compact">
+        <div class="hero-compact-main">
           <p class="eyebrow">AI 小镇 / NPC 社交游戏 MVP</p>
-          <h1>3 个角色会在 2D 舞台里，跟着剧情情绪自动换画风和演法。</h1>
-          <p class="hero-copy">${escapeHtml(worldState.scene.overview)}</p>
+          <div class="hero-compact-titleline">
+            <h1>${escapeHtml(worldState.scene.name)}</h1>
+            <span class="day-badge">${currentDayLabel}</span>
+          </div>
+          <p class="hero-copy">${escapeHtml(currentTitle)}</p>
+          <div class="hero-chip-row">
+            <span class="hero-chip">天气 · ${escapeHtml(currentWeather)}</span>
+            <span class="hero-chip">房间 · ${escapeHtml(currentRoom?.name || '未选择')}</span>
+            <span class="hero-chip">玩家 · ${escapeHtml(String(playerCount))}</span>
+            <span class="hero-chip">${escapeHtml(viewerModeLabel)}</span>
+          </div>
           ${options.errorMessage ? `<p class="notice-banner notice-error">${escapeHtml(options.errorMessage)}</p>` : ''}
         </div>
-        <div class="hero-side">
-          <div class="day-badge">${currentDayLabel}</div>
-          <div class="weather-card">
-            <span>天气走势</span>
-            <strong>${escapeHtml(worldState.lastDay ? worldState.lastDay.weather.label : '等待开场')}</strong>
-          </div>
-          <div class="meta-stack">
+        <div class="hero-side hero-side-compact">
+          <div class="meta-stack meta-stack-compact">
             <div class="meta-card">
               <span>剧情模式</span>
               <strong>${escapeHtml(providerLabel)}</strong>
@@ -1119,7 +1253,7 @@ export function renderApp(target, worldState, options) {
               <small>${escapeHtml(persistencePath)}</small>
             </div>
           </div>
-          <div class="controls">
+          <div class="controls controls-compact">
             <button id="advance-day" class="primary-button" ${options.isBusy ? 'disabled' : ''}>
               ${options.isBusy ? '处理中...' : worldState.lastDay ? '继续推进一天' : '推进一天'}
             </button>
@@ -1136,18 +1270,8 @@ export function renderApp(target, worldState, options) {
 
       <section class="content-grid">
         ${renderLocationMap(worldState, options)}
-        <div class="main-column">
-          ${renderDayStory(worldState, options)}
-          ${renderArchive(worldState)}
-        </div>
-        <div class="side-column">
-          ${renderRoomPanel(options)}
-          ${renderPresencePanel(options)}
-          ${renderCharacterCards(worldState)}
-        </div>
+        ${renderDashboard(worldState, options)}
       </section>
-
-      ${renderMemoryLists(worldState)}
     </main>
   `;
 }
